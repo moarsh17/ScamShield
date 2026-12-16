@@ -50,13 +50,13 @@ export function WakeBanner({ state }: { state: ServerState }) {
   const t = useT();
   if (state === "waking")
     return (
-      <p className="flex items-center gap-2 rounded-xl bg-v-warn-bg px-4 py-2.5 text-[0.95rem] text-v-warn-fg" role="status">
+      <p className="flex items-center gap-2 rounded-2xl bg-v-warn-bg px-4 py-3 text-[0.95rem] text-v-warn-fg" role="status">
         <Loader2 className="size-4 animate-spin" aria-hidden /> {t("waking")}
       </p>
     );
   if (state === "down")
     return (
-      <p className="flex items-center gap-2 rounded-xl bg-v-scam-bg px-4 py-2.5 text-[0.95rem] text-v-scam-fg" role="alert">
+      <p className="flex items-center gap-2 rounded-2xl bg-v-scam-bg px-4 py-3 text-[0.95rem] text-v-scam-fg" role="alert">
         <WifiOff className="size-4" aria-hidden /> {t("server_down")}
       </p>
     );

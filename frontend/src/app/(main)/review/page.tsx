@@ -33,11 +33,11 @@ function fmtWhen(iso: string, lang: string) {
 
 function Stat({ icon: Icon, label, value, tone }: { icon: typeof ShieldAlert; label: string; value: number; tone?: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-5">
+    <div className="rounded-[1.5rem] bg-card p-5">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Icon className={cn("size-4", tone)} aria-hidden /> {label}
       </p>
-      <p className="mt-2 text-4xl font-bold tabular-nums">{value}</p>
+      <p className="font-display mt-2 text-[2.8rem] font-extrabold leading-none tabular-nums">{value}</p>
     </div>
   );
 }
@@ -70,7 +70,7 @@ function CaseCard({
   }
 
   return (
-    <li className="space-y-3 rounded-2xl border bg-card p-5">
+    <li className="space-y-3 rounded-[1.5rem] bg-card p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
@@ -84,7 +84,7 @@ function CaseCard({
           {t(`verdict_${item.verdict}` as StringKey)} · {item.score}
         </span>
         {item.ai_score != null && (
-          <span className="rounded-full border border-primary/40 bg-secondary px-2.5 py-0.5 text-sm text-secondary-foreground">
+          <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm text-accent-foreground">
             {t("rv_ai", { n: item.ai_score })}
           </span>
         )}
@@ -103,7 +103,7 @@ function CaseCard({
           {item.flags.map((f) => {
             const rule = rules[f];
             return (
-              <li key={f} className="flex items-center gap-1.5 rounded-lg border bg-background px-2 py-1 text-sm">
+              <li key={f} className="flex items-center gap-1.5 rounded-full border-2 border-input bg-card px-2.5 py-1 text-sm">
                 {rule && <SeverityChip s={rule.severity} />}
                 <span className="font-mono">{f}</span>
                 {rule && rule.weight > 0 && <span className="font-mono text-muted-foreground">{rule.weight.toFixed(2)}</span>}
@@ -207,15 +207,15 @@ export default function ReviewPage() {
   const maxFlag = Math.max(1, ...(data?.flag_stats.map((s) => s.false_positive + s.missed_scam) ?? [1]));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-5 py-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
       <div>
-        <h1 className="text-3xl font-bold">{t("rv_title")}</h1>
+        <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">{t("rv_title")}</h1>
         <p className="mt-1 max-w-3xl text-muted-foreground">{t("rv_sub")}</p>
       </div>
 
       {!token ? (
         <form
-          className="flex max-w-xl flex-wrap items-end gap-3 rounded-2xl border bg-card p-5"
+          className="flex max-w-xl flex-wrap items-end gap-3 rounded-[1.5rem] bg-card p-5"
           onSubmit={(e) => {
             e.preventDefault();
             const tok = draft.trim();
@@ -274,7 +274,7 @@ export default function ReviewPage() {
       )}
 
       {err && (
-        <p className="rounded-xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
+        <p className="rounded-2xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
           {err}
         </p>
       )}
@@ -289,8 +289,8 @@ export default function ReviewPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <section className="h-fit rounded-2xl border bg-card p-5">
-              <h2 className="font-semibold">{t("rv_flags_title")}</h2>
+            <section className="h-fit rounded-[1.5rem] bg-card p-5">
+              <h2 className="font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("rv_flags_title")}</h2>
               <p className="mt-1 mb-4 text-sm text-muted-foreground">{t("rv_flags_help")}</p>
               {data.flag_stats.length ? (
                 <ul className="space-y-3">
@@ -306,7 +306,7 @@ export default function ReviewPage() {
                             {s.false_positive + s.missed_scam}
                           </span>
                         </div>
-                        <span className="flex h-5 overflow-hidden rounded-md bg-muted" aria-hidden>
+                        <span className="flex h-5 overflow-hidden rounded-full bg-track" aria-hidden>
                           <span className="h-full bg-v-warn-arc" style={{ width: `${(s.false_positive / maxFlag) * 100}%` }} />
                           <span className="h-full bg-v-scam-arc" style={{ width: `${(s.missed_scam / maxFlag) * 100}%` }} />
                         </span>
@@ -331,7 +331,7 @@ export default function ReviewPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-semibold">
+              <h2 className="font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">
                 {t("rv_items")} · {t(`rv_${filter}` as StringKey)}
               </h2>
               {data.items.length ? (
@@ -347,7 +347,7 @@ export default function ReviewPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="rounded-2xl border bg-card p-5 text-muted-foreground">{t("rv_empty")}</p>
+                <p className="rounded-[1.5rem] bg-card p-5 text-muted-foreground">{t("rv_empty")}</p>
               )}
             </section>
           </div>

@@ -7,9 +7,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto), var(--font-noto-deva), system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), var(--font-mukta), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-noto), var(--font-noto-deva), system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-mukta), system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-well: var(--well);
+  --color-track: var(--track);
+  --color-primary-hover: var(--primary-hover);
+  --color-v-scam-mark: var(--v-scam-mark);
+  --color-v-warn-mark: var(--v-warn-mark);
+  --color-v-low-mark: var(--v-low-mark);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,96 +66,115 @@
 }
 
 :root {
-  /* Teal calm (design spec option C). Text/background pairs checked for WCAG AA. */
-  --background: #f7f9f8;
-  --foreground: #1e293b;
+  /* Marigold (day): sky-white wall, navy ink, one marigold accent. Ratios: see conversation.md. */
+  --background: #eef3f6;
+  --foreground: #13223a;
   --card: #ffffff;
-  --card-foreground: #1e293b;
+  --card-foreground: #13223a;
   --popover: #ffffff;
-  --popover-foreground: #1e293b;
-  --primary: #0f766e;
+  --popover-foreground: #13223a;
+  --primary: #13223a;
   --primary-foreground: #ffffff;
-  --secondary: #e6f2f0;
-  --secondary-foreground: #134e4a;
-  --muted: #eef2f1;
-  --muted-foreground: #4b5563;
-  --accent: #e6f2f0;
-  --accent-foreground: #134e4a;
-  --destructive: #b91c1c;
-  --border: #dbe3e1;
-  --input: #cbd5d3;
-  --ring: #0f766e;
-  --chart-1: #0f766e;
-  --chart-2: #14b8a6;
-  --chart-3: #5eead4;
-  --chart-4: #99f6e4;
-  --chart-5: #ccfbf1;
-  --radius: 0.875rem;
-  --sidebar: #f7f9f8;
-  --sidebar-foreground: #1e293b;
-  --sidebar-primary: #0f766e;
+  --primary-hover: #24406b;
+  --secondary: #dde7ee;
+  --secondary-foreground: #13223a;
+  --muted: #dde7ee;
+  --muted-foreground: #4a5a70;
+  --accent: #fde7b4;
+  --accent-foreground: #13223a;
+  --destructive: #a3201a;
+  --border: #c3d1dc;
+  --input: #c3d1dc;
+  --ring: #13223a;
+  --well: #eef3f6;
+  --brand: #f6b42c;
+  --brand-ink: #13223a;
+  --chart-1: #13223a;
+  --chart-2: #f6b42c;
+  --chart-3: #4a5a70;
+  --chart-4: #a3201a;
+  --chart-5: #c3d1dc;
+  --radius: 1rem;
+  --sidebar: #eef3f6;
+  --sidebar-foreground: #13223a;
+  --sidebar-primary: #13223a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6f2f0;
-  --sidebar-accent-foreground: #134e4a;
-  --sidebar-border: #dbe3e1;
-  --sidebar-ring: #0f766e;
+  --sidebar-accent: #fde7b4;
+  --sidebar-accent-foreground: #13223a;
+  --sidebar-border: #c3d1dc;
+  --sidebar-ring: #13223a;
 
-  /* Verdicts: fg on bg >= 4.5:1; arc colours are for the gauge only. Never "safe" green. */
-  --v-scam-fg: #991b1b;
-  --v-scam-bg: #fef2f2;
-  --v-scam-arc: #dc2626;
-  --v-warn-fg: #92400e;
-  --v-warn-bg: #fffbeb;
-  --v-warn-arc: #d97706;
-  --v-low-fg: #3f4a17;
-  --v-low-bg: #f3f5e8;
-  --v-low-arc: #6b7f2a;
-  --gauge-track: #e2e8e6;
+  /* Verdicts: fg on bg >= 4.5:1. scam = red, suspicious + not_sure = amber (never calm), low_risk = deep green, labelled "Low risk", never "Safe". */
+  --v-scam-fg: #a3201a;
+  --v-scam-bg: #fde4e1;
+  --v-scam-arc: #a3201a;
+  --v-scam-mark: #f9c9c2;
+  --v-warn-fg: #774700;
+  --v-warn-bg: #fff0cf;
+  --v-warn-arc: #774700;
+  --v-warn-mark: #fbd889;
+  --v-low-fg: #1b6439;
+  --v-low-bg: #dcf2e4;
+  --v-low-arc: #1b6439;
+  --v-low-mark: #b9e5c9;
+  --track: #dde7ee;
+  --gauge-track: var(--track);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .dark {
-  --background: #0f1716;
-  --foreground: #e5ecea;
-  --card: #16211f;
-  --card-foreground: #e5ecea;
-  --popover: #16211f;
-  --popover-foreground: #e5ecea;
-  --primary: #2dd4bf;
-  --primary-foreground: #042f2e;
-  --secondary: #1d2d2a;
-  --secondary-foreground: #ccfbf1;
-  --muted: #1b2725;
-  --muted-foreground: #a3b3b0;
-  --accent: #1d2d2a;
-  --accent-foreground: #ccfbf1;
-  --destructive: #f87171;
-  --border: #2a3a37;
-  --input: #344743;
-  --ring: #2dd4bf;
-  --chart-1: #2dd4bf;
-  --chart-2: #14b8a6;
-  --chart-3: #0f766e;
-  --chart-4: #115e59;
-  --chart-5: #134e4a;
-  --sidebar: #0f1716;
-  --sidebar-foreground: #e5ecea;
-  --sidebar-primary: #2dd4bf;
-  --sidebar-primary-foreground: #042f2e;
-  --sidebar-accent: #1d2d2a;
-  --sidebar-accent-foreground: #ccfbf1;
-  --sidebar-border: #2a3a37;
-  --sidebar-ring: #2dd4bf;
+  /* Marigold night: deep navy wall, the same marigold as the lamp. */
+  --background: #0d1522;
+  --foreground: #eef3f6;
+  --card: #162236;
+  --card-foreground: #eef3f6;
+  --popover: #162236;
+  --popover-foreground: #eef3f6;
+  --primary: #f6b42c;
+  --primary-foreground: #13223a;
+  --primary-hover: #ffc857;
+  --secondary: #22324b;
+  --secondary-foreground: #eef3f6;
+  --muted: #22324b;
+  --muted-foreground: #a7b6c9;
+  --accent: #3b2e10;
+  --accent-foreground: #fde7b4;
+  --destructive: #ff8a7a;
+  --border: #2b3b55;
+  --input: #3a4e70;
+  --ring: #f6b42c;
+  --well: #0d1522;
+  --brand: #f6b42c;
+  --brand-ink: #13223a;
+  --chart-1: #f6b42c;
+  --chart-2: #eef3f6;
+  --chart-3: #a7b6c9;
+  --chart-4: #ff8a7a;
+  --chart-5: #2b3b55;
+  --sidebar: #0d1522;
+  --sidebar-foreground: #eef3f6;
+  --sidebar-primary: #f6b42c;
+  --sidebar-primary-foreground: #13223a;
+  --sidebar-accent: #3b2e10;
+  --sidebar-accent-foreground: #fde7b4;
+  --sidebar-border: #2b3b55;
+  --sidebar-ring: #f6b42c;
 
-  --v-scam-fg: #fecaca;
-  --v-scam-bg: #3b1313;
-  --v-scam-arc: #f87171;
-  --v-warn-fg: #fde68a;
-  --v-warn-bg: #3a2a0b;
-  --v-warn-arc: #fbbf24;
-  --v-low-fg: #e1e8b8;
-  --v-low-bg: #262c12;
-  --v-low-arc: #a3b65a;
-  --gauge-track: #26332f;
+  --v-scam-fg: #ffb4a9;
+  --v-scam-bg: #3b1714;
+  --v-scam-arc: #ff8a7a;
+  --v-scam-mark: #5c231d;
+  --v-warn-fg: #ffd27a;
+  --v-warn-bg: #33260a;
+  --v-warn-arc: #f6b42c;
+  --v-warn-mark: #5a4310;
+  --v-low-fg: #a6e3bb;
+  --v-low-bg: #0f2c1c;
+  --v-low-arc: #6fcf95;
+  --v-low-mark: #1d4a30;
+  --track: #22324b;
 }
 
 @layer base {
@@ -164,6 +191,31 @@
 html {
   font-size: 18px; /* readable base for first-time smartphone users */
 }
+
+/* Hindi reads in Mukta first; Latin display type is Bricolage, slightly condensed. */
+html:lang(hi) body { font-family: var(--font-mukta), var(--font-bricolage), system-ui, sans-serif; }
+.font-display { font-family: var(--font-bricolage), var(--font-mukta), sans-serif; font-variation-settings: "wdth" 88; font-optical-sizing: auto; }
+html:lang(hi) .font-display, .font-display:lang(hi) { font-family: var(--font-mukta), sans-serif; font-variation-settings: normal; letter-spacing: -0.01em; }
+body { font-optical-sizing: auto; }
+:focus-visible:not(.lab *) { outline: 3px solid var(--ring); outline-offset: 2px; }
+:not(.lab *)::placeholder { color: var(--muted-foreground); opacity: 1; }
+
+/* ---------- Animation budget: first load, the signboard, the score bar. All under 600 ms. ---------- */
+@keyframes m-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes m-board { from { opacity: 0; transform: scale(0.97); } }
+@keyframes m-word { from { opacity: 0; transform: translateY(0.25em) rotate(-2deg); } }
+@keyframes m-grow-x { from { transform: scaleX(0); } }
+@keyframes m-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes m-fade { from { opacity: 0; } }
+.m-rise { animation: m-rise 480ms var(--ease-out) both; }
+.m-fade { animation: m-fade 240ms var(--ease-out) both; }
+.m-pop { animation: m-rise 260ms var(--ease-spring) both; }
+.m-board { animation: m-board 420ms var(--ease-out) both; }
+.m-word { animation: m-word 520ms var(--ease-spring) both; animation-delay: 90ms; transform-origin: left bottom; }
+.m-fill { transform-origin: left; animation: m-grow-x 560ms var(--ease-out) both; animation-delay: 220ms; }
+.m-mark { background-repeat: no-repeat; background-image: linear-gradient(var(--mark), var(--mark)); animation: m-mark 420ms var(--ease-out) both; animation-delay: inherit; }
+.press { transition: transform 120ms var(--ease-out), background-color 150ms, color 150ms, border-color 150ms; }
+.press:active:not(:disabled) { transform: scale(0.97); }
 
 /* ---------- Animation budget: (1) first load, (2) hero -> result morph. ---------- */
 @keyframes rise-in {
@@ -182,6 +234,7 @@ html {
 .no-vt .vt-fallback { animation: rise-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-first-load, .no-vt .vt-fallback { animation: none; }
+  .anim-first-load, .no-vt .vt-fallback, .m-rise, .m-fade, .m-pop, .m-board, .m-word, .m-fill, .m-mark { animation: none; }
+  .press:active:not(:disabled) { transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

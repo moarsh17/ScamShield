@@ -13,10 +13,10 @@ function ReportPage() {
   const type = (q.get("type") as TargetType) || "upi_id";
   const value = q.get("value") || "";
   return (
-    <div className="mx-auto max-w-lg space-y-4 px-5 py-10">
-      <h1 className="text-2xl font-bold">{t("report_title")}</h1>
+    <div className="mx-auto max-w-lg space-y-4 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
+      <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">{t("report_title")}</h1>
       <p className="text-muted-foreground">{t("report_masked_note")}</p>
-      <div className="rounded-2xl border bg-card p-5">
+      <div className="rounded-[1.5rem] bg-card p-5">
         <ReportForm
           prefill={{
             targets: value ? [{ type, value }] : [],

@@ -34,17 +34,17 @@ export default function PrivacyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-5 py-10">
+    <div className="mx-auto max-w-4xl space-y-8 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
       <div>
-        <h1 className="flex items-center gap-3 text-3xl font-bold">
-          <Lock className="size-7 text-primary" aria-hidden /> {t("privacy_title")}
+        <h1 className="flex items-center gap-3 font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">
+          <Lock className="size-9 shrink-0 rounded-full bg-brand p-1.5 text-brand-ink" aria-hidden /> {t("privacy_title")}
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">{t("privacy_sub")}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border bg-card">
+      <div className="overflow-x-auto rounded-[1.5rem] bg-card">
         <table className="w-full text-left text-[0.95rem]">
-          <thead className="bg-muted text-muted-foreground">
+          <thead className="bg-secondary text-muted-foreground">
             <tr>
               {(["pv_when", "pv_store", "pv_why", "pv_how_long"] as StringKey[]).map((k) => (
                 <th key={k} className="px-4 py-3 font-semibold">
@@ -68,20 +68,20 @@ export default function PrivacyPage() {
       </div>
 
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">{t("pv_never")}</h2>
+        <h2 className="font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("pv_never")}</h2>
         <p>{t("pv_never_list")}</p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-xl font-semibold">{t("pv_others")}</h2>
+        <h2 className="font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("pv_others")}</h2>
         <p>{t("pv_gemini")}</p>
         <p>{t("pv_ai")}</p>
         <p>{t("pv_voice")}</p>
         <p>{t("pv_permissions")}</p>
       </section>
 
-      <section className="space-y-3 rounded-2xl border-2 border-v-scam-arc/30 bg-card p-5">
-        <h2 className="flex items-center gap-2 text-xl font-semibold">
+      <section className="space-y-3 rounded-[1.5rem] border-2 border-v-scam-arc/40 bg-card p-5">
+        <h2 className="flex items-center gap-2 font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">
           <Trash2 className="size-5" aria-hidden /> {t("delete_title")}
         </h2>
         <p className="text-muted-foreground">{t("delete_body")}</p>
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
           </Button>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Button className="h-11 bg-destructive px-4 text-base text-white hover:bg-destructive/90" disabled={busy} onClick={del}>
+            <Button className="h-11 bg-destructive px-4 text-base text-primary-foreground hover:bg-destructive/90" disabled={busy} onClick={del}>
               {t("delete_confirm")}
             </Button>
             <Button variant="ghost" className="h-11 px-4 text-base" onClick={() => setConfirming(false)}>

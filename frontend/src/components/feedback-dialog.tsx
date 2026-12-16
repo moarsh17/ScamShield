@@ -61,10 +61,10 @@ function FeedbackForm({ ctx, onDone }: { ctx: FeedbackContext; onDone: () => voi
     return (
       <div className="space-y-4">
         <p className="flex items-start gap-3 font-semibold">
-          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-v-low-fg" aria-hidden />
           {done === "ok" ? t("fb_thanks") : t("fb_dup")}
         </p>
-        <p className="flex items-start gap-2 rounded-xl bg-secondary p-3 text-secondary-foreground">
+        <p className="flex items-start gap-2 rounded-2xl bg-accent p-3 text-accent-foreground">
           <PhoneCall className="mt-1 size-4 shrink-0" aria-hidden /> {t("fb_careful")}
         </p>
         <Button className="h-11 w-full text-base" onClick={onDone}>
@@ -82,7 +82,7 @@ function FeedbackForm({ ctx, onDone }: { ctx: FeedbackContext; onDone: () => voi
           {(["false_positive", "missed_scam"] as const).map((k) => (
             <label
               key={k}
-              className="flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-[0.95rem] has-checked:border-primary has-checked:bg-secondary"
+              className="flex cursor-pointer items-center gap-2 rounded-2xl border-2 p-3 text-[0.95rem] has-checked:border-foreground has-checked:bg-accent has-checked:text-accent-foreground"
             >
               <input
                 type="radio"
@@ -106,7 +106,7 @@ function FeedbackForm({ ctx, onDone }: { ctx: FeedbackContext; onDone: () => voi
           {FEEDBACK_REASONS[kind].map((x) => (
             <label
               key={x}
-              className="flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-[0.95rem] has-checked:border-primary has-checked:bg-secondary"
+              className="flex cursor-pointer items-center gap-2 rounded-2xl border-2 p-3 text-[0.95rem] has-checked:border-foreground has-checked:bg-accent has-checked:text-accent-foreground"
             >
               <input type="radio" name={`${id}-reason`} checked={reason === x} onChange={() => setReason(x)} className="accent-primary" />
               {t(`fbr_${x}` as StringKey)}
@@ -120,7 +120,7 @@ function FeedbackForm({ ctx, onDone }: { ctx: FeedbackContext; onDone: () => voi
           {shareable.map((x) => {
             const key = x.type + x.value;
             return (
-              <label key={key} className="flex cursor-pointer items-start gap-3 rounded-xl border p-3">
+              <label key={key} className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3">
                 <Checkbox checked={share === key} onCheckedChange={(c) => setShare(c === true ? key : null)} className="mt-1" />
                 <span className="text-sm leading-relaxed">
                   {t("fb_share_target")
@@ -138,18 +138,18 @@ function FeedbackForm({ ctx, onDone }: { ctx: FeedbackContext; onDone: () => voi
         </div>
       )}
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-3">
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3">
         <Checkbox checked={consent} onCheckedChange={(c) => setConsent(c === true)} className="mt-1" />
         <span className="text-sm leading-relaxed">
           {t("fb_consent")}{" "}
-          <a href="/privacy" target="_blank" className="text-primary underline underline-offset-2">
+          <a href="/privacy" target="_blank" className="font-semibold underline underline-offset-2">
             {t("nav_privacy")}
           </a>
         </span>
       </label>
 
       {error && (
-        <p className="flex items-start gap-2 rounded-lg bg-v-scam-bg p-3 text-sm text-v-scam-fg" role="alert">
+        <p className="flex items-start gap-2 rounded-2xl bg-v-scam-bg p-3 text-sm text-v-scam-fg" role="alert">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
         </p>
       )}
@@ -173,7 +173,7 @@ export function FeedbackDialog({
     <Dialog open={ctx !== null} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl">{t("fb_title")}</DialogTitle>
+          <DialogTitle className="font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.02em]">{t("fb_title")}</DialogTitle>
           <DialogDescription>{t("fb_sub")}</DialogDescription>
         </DialogHeader>
         {ctx && <FeedbackForm key={ctx.r.check_id} ctx={ctx} onDone={() => onOpenChange(false)} />}

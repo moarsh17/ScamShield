@@ -10,9 +10,7 @@ import {
   QrCode,
   RotateCcw,
   ScanText,
-  ShieldQuestion,
   Square,
-  Volume2,
   X,
 } from "lucide-react";
 import { startTransition, useEffect, useRef, useState, ViewTransition } from "react";
@@ -20,14 +18,13 @@ import { FeedbackDialog, type FeedbackContext } from "@/components/feedback-dial
 import { InstallHint } from "@/components/install-hint";
 import { ReportDialog } from "@/components/report-dialog";
 import type { ReportPrefill } from "@/components/report-form";
-import { type ExplainSource, ResultCard, spokenResult, VERDICT_STYLE } from "@/components/result-card";
-import { Button } from "@/components/ui/button";
+import { type ExplainSource, ReadAloudSwitch, ResultCard, spokenResult, VERDICT_STYLE } from "@/components/result-card";
 import { Input } from "@/components/ui/input";
 import { usePreScore, useServerState, WakeBanner } from "@/components/wake-status";
 import type { Channel, CheckBody, CheckResult, InputKind, Sample, Verdict } from "@/lib/api";
 import { ApiError, api, fetchSampleImage } from "@/lib/api";
 import { detectInput } from "@/lib/detect";
-import { setReadAloud, useLang, useReadAloud, useT } from "@/lib/prefs";
+import { useLang, useReadAloud, useT } from "@/lib/prefs";
 import type { StringKey } from "@/lib/strings";
 import { cn } from "@/lib/utils";
 import { type DictationError, speakBi, stopSpeaking, useDictation, useTtsSupported } from "@/lib/voice";
@@ -357,23 +354,25 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
   if (view === "result" && current) {
     const failed = batchErrors[current.batch] ?? [];
     return (
-      <div className="mx-auto max-w-6xl px-5 py-8">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-2 sm:px-8">
         <ViewTransition name="probe" share="morph" default="none">
-          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-card px-4 py-3">
-            <ShieldQuestion className="size-5 shrink-0 text-primary" aria-hidden />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-muted-foreground">{t("you_checked")}</p>
-              <p className="break-words">{current.summary}</p>
-            </div>
-            <Button className="h-11 gap-2 px-4 text-base" onClick={() => backToInput({ clear: true })}>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 flex-1 basis-64 text-[0.95rem] text-muted-foreground">
+              {t("you_checked")}: <span className="font-semibold text-foreground [overflow-wrap:anywhere]">{current.summary}</span>
+            </p>
+            <button
+              type="button"
+              className="press flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-[0.95rem] font-semibold text-primary-foreground hover:bg-primary-hover"
+              onClick={() => backToInput({ clear: true })}
+            >
               <RotateCcw className="size-4" aria-hidden /> {t("check_another")}
-            </Button>
+            </button>
           </div>
         </ViewTransition>
 
         {batch.length > 1 && (
-          <div className="mb-6 space-y-2">
-            <p className="text-sm text-muted-foreground">{t("batch_title", { n: batch.length })}</p>
+          <div className="mb-5 space-y-2">
+            <p className="text-[0.95rem] font-medium">{t("batch_title", { n: batch.length })}</p>
             <div className="flex flex-wrap gap-2" role="tablist">
               {batch.map((h) => {
                 const V = VERDICT_STYLE[h.r.verdict];
@@ -385,12 +384,13 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
                     aria-selected={active}
                     onClick={() => startTransition(() => setCurrentId(h.id))}
                     className={cn(
-                      "flex min-w-0 max-w-full items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-sm sm:max-w-xs",
-                      V.box,
-                      active ? "ring-3 ring-primary/40" : "opacity-80 hover:opacity-100",
+                      "press flex min-w-0 max-w-full items-center gap-2 rounded-full border-2 py-1.5 pl-1.5 pr-4 text-left text-[0.95rem] font-medium sm:max-w-xs",
+                      active ? "border-foreground bg-card" : "border-transparent bg-card/70 hover:bg-card",
                     )}
                   >
-                    <span className={cn("font-bold tabular-nums", V.text)}>{h.r.verdict === "not_sure" ? "?" : h.r.score}</span>
+                    <span className={cn("font-display grid size-8 shrink-0 place-items-center rounded-full text-sm font-extrabold tabular-nums", V.field)}>
+                      {h.r.verdict === "not_sure" ? "?" : h.r.score}
+                    </span>
                     <span className="truncate">{h.summary}</span>
                   </button>
                 );
@@ -423,8 +423,8 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
         </ViewTransition>
 
         {history.some((h) => h.batch !== current.batch) && (
-          <section className="mt-10">
-            <h2 className="mb-3 font-semibold">{t("earlier_checks")}</h2>
+          <section className="mt-12">
+            <h2 className="font-display mb-3 text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("earlier_checks")}</h2>
             <ul className="grid gap-2 sm:grid-cols-2">
               {history
                 .filter((h) => h.batch !== current.batch)
@@ -433,7 +433,7 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
                   return (
                     <li key={h.id}>
                       <button
-                        className={cn("flex w-full items-center gap-3 rounded-xl border p-3 text-left", V.box)}
+                        className={cn("press flex w-full items-center gap-3 rounded-2xl p-3 text-left", V.field)}
                         onClick={() => {
                           stopSpeaking();
                           startTransition(() => setCurrentId(h.id));
@@ -458,309 +458,301 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
 
   // ---------------------------------------------------------------- hero / input view
   const showSenderFields = showDetails && detected.kind !== "upi" && detected.kind !== "qr_text";
+  const tool = "press flex h-11 items-center gap-2 rounded-full px-3.5 text-[0.95rem] font-medium hover:bg-secondary disabled:opacity-50";
 
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-12 pb-16">
-      <div className="anim-first-load space-y-6">
-        <div className="space-y-3 text-center">
-          <h1 className="text-[2.1rem] font-bold leading-tight tracking-tight sm:text-5xl">{t("hero_title")}</h1>
-          <p className="text-lg text-muted-foreground">{t("hero_sub")}</p>
-        </div>
+    <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-8">
+      <section className="pb-7 pt-6 sm:pb-10 sm:pt-12">
+        <h1
+          className={cn(
+            "font-display m-rise max-w-[15ch] text-[2.6rem] font-extrabold tracking-[-0.04em] sm:text-[4.2rem] lg:text-[5.4rem]",
+            lang === "hi" ? "leading-[1.2]" : "leading-[0.95]",
+          )}
+        >
+          {t("hero_title")}
+        </h1>
+        <p className="m-rise mt-4 max-w-[48ch] text-[1.1rem] leading-relaxed text-muted-foreground" style={{ animationDelay: "80ms" }}>
+          {t("hero_sub")}
+        </p>
+      </section>
 
-        <WakeBanner state={server} />
-        {notice && (
-          <p className="rounded-xl bg-v-warn-bg px-4 py-2.5 text-[0.95rem] text-v-warn-fg" role="status">
-            {notice}
-          </p>
-        )}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <WakeBanner state={server} />
+          {notice && (
+            <p className="rounded-2xl bg-v-warn-bg px-4 py-3 text-[0.95rem] text-v-warn-fg" role="status">
+              {notice}
+            </p>
+          )}
 
-        <ViewTransition name="probe" share="morph" default="none">
-          <form
-            className={cn(
-              "rounded-3xl border bg-card p-4 shadow-[0_10px_40px_-12px_rgba(15,118,110,0.25)] sm:p-5",
-              dragging && "border-primary ring-3 ring-primary/30",
-            )}
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit();
-            }}
-            onDragOver={(e) => {
-              if (e.dataTransfer.types.includes("Files")) {
+          <ViewTransition name="probe" share="morph" default="none">
+            <form
+              className={cn(
+                "m-rise rounded-[1.75rem] bg-card p-3 shadow-[0_2px_0_var(--border),0_24px_60px_-32px_rgba(19,34,58,0.45)] dark:shadow-[0_2px_0_var(--border)]",
+                dragging && "ring-4 ring-brand",
+              )}
+              style={{ animationDelay: "160ms" }}
+              onSubmit={(e) => {
                 e.preventDefault();
-                setDragging(true);
-              }
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragging(false);
-              addFileList(e.dataTransfer.files);
-            }}
-          >
-            <textarea
-              ref={textRef}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onPaste={(e) => {
-                const imgs = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
-                if (imgs.length) {
+                submit();
+              }}
+              onDragOver={(e) => {
+                if (e.dataTransfer.types.includes("Files")) {
                   e.preventDefault();
-                  addFileList(imgs);
+                  setDragging(true);
                 }
               }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                addFileList(e.dataTransfer.files);
               }}
-              placeholder={hasQrPhoto ? t("photo_context") : t("input_placeholder")}
-              aria-label={t("input_placeholder")}
-              rows={photos.length ? 3 : 5}
-              maxLength={5000}
-              className="w-full resize-none bg-transparent p-2 text-lg leading-relaxed outline-none placeholder:text-muted-foreground/80"
-            />
-            {mic.listening && (
-              <p className="flex items-start gap-2 px-2 pb-2 text-[0.95rem] text-v-scam-fg" role="status" aria-live="polite">
-                <span className="mt-1.5 size-2.5 shrink-0 animate-pulse rounded-full bg-v-scam-arc" aria-hidden />
-                <span>
-                  {t("mic_listening")}
-                  {mic.interim && <span className="block text-foreground italic">{mic.interim}</span>}
-                </span>
-              </p>
-            )}
-            {mic.error && !mic.listening && (
-              <p className="px-2 pb-2 text-sm text-v-scam-fg" role="alert">
-                {t(MIC_ERROR[mic.error])}
-              </p>
-            )}
-            {hint && !mic.listening && (
-              <p className="flex items-center gap-1.5 px-2 pb-2 text-sm text-primary">
-                <hint.icon className="size-4" aria-hidden /> {t(hint.key)}
-                {preScore && (
-                  <span className="ml-2 rounded bg-secondary px-1.5 text-xs">
-                    {t("prescore_label")} · {preScore.score}
-                  </span>
+            >
+              <textarea
+                ref={textRef}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onPaste={(e) => {
+                  const imgs = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+                  if (imgs.length) {
+                    e.preventDefault();
+                    addFileList(imgs);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
+                }}
+                placeholder={hasQrPhoto ? t("photo_context") : t("input_placeholder")}
+                aria-label={t("input_placeholder")}
+                rows={photos.length ? 3 : 4}
+                maxLength={5000}
+                className="block w-full resize-none rounded-[1.25rem] bg-well p-4 text-[1.15rem] leading-relaxed outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring"
+              />
+
+              <div className="space-y-3 px-2 pt-3 empty:hidden">
+                {mic.listening && (
+                  <p className="flex items-start gap-2 text-[0.95rem] text-v-scam-fg" role="status" aria-live="polite">
+                    <span className="mt-1.5 size-2.5 shrink-0 animate-pulse rounded-full bg-v-scam-arc" aria-hidden />
+                    <span>
+                      {t("mic_listening")}
+                      {mic.interim && <span className="block text-foreground italic">{mic.interim}</span>}
+                    </span>
+                  </p>
                 )}
-              </p>
-            )}
+                {mic.error && !mic.listening && (
+                  <p className="text-sm text-v-scam-fg" role="alert">
+                    {t(MIC_ERROR[mic.error])}
+                  </p>
+                )}
+                {hint && !mic.listening && (
+                  <p className="m-fade flex w-fit items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">
+                    <hint.icon className="size-4" aria-hidden /> {t(hint.key)}
+                    {preScore && (
+                      <span className="ml-1 rounded-full bg-card px-1.5 text-xs">
+                        {t("prescore_label")} · {preScore.score}
+                      </span>
+                    )}
+                  </p>
+                )}
 
-            {detected.kind === "upi" && (
-              <div className="mb-3 grid gap-3 rounded-xl bg-muted/60 p-3 sm:grid-cols-2">
-                <label className="space-y-1 text-sm">
-                  <span className="text-muted-foreground">{t("upi_amount")}</span>
-                  <Input type="number" min={0} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 bg-background text-base" />
-                </label>
-                <label className="space-y-1 text-sm">
-                  <span className="text-muted-foreground">{t("upi_note")}</span>
-                  <Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className="h-11 bg-background text-base" />
-                </label>
-                <label className="flex items-center gap-2 text-[0.95rem] sm:col-span-2">
-                  <input type="checkbox" checked={collect} onChange={(e) => setCollect(e.target.checked)} className="size-5 accent-primary" />
-                  {t("upi_collect")}
-                </label>
-              </div>
-            )}
+                {detected.kind === "upi" && (
+                  <div className="m-fade grid gap-3 sm:grid-cols-2">
+                    <label className="space-y-1 text-sm font-medium">
+                      <span>{t("upi_amount")}</span>
+                      <Input type="number" min={0} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 text-base" />
+                    </label>
+                    <label className="space-y-1 text-sm font-medium">
+                      <span>{t("upi_note")}</span>
+                      <Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className="h-11 text-base" />
+                    </label>
+                    <label className="flex items-start gap-2.5 text-[0.95rem] sm:col-span-2">
+                      <input type="checkbox" checked={collect} onChange={(e) => setCollect(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" />
+                      {t("upi_collect")}
+                    </label>
+                  </div>
+                )}
 
-            {photos.length > 0 && (
-              <div className="mb-3 space-y-2">
-                {photos.length > 1 && <p className="px-1 text-sm text-muted-foreground">{t("photos_n", { n: photos.length })}</p>}
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {photos.map((p, i) => (
-                    <li key={p.id} className="flex gap-3 rounded-xl border bg-background/60 p-2.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={t("photo_n_of", { i: i + 1 })} className="size-20 shrink-0 rounded-lg border bg-muted object-contain" />
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-medium">
-                            {t("photo_n_of", { i: i + 1 })} · <span className="text-muted-foreground">{t("photo_what")}</span>
-                          </p>
+                {photos.length > 0 && (
+                  <div className="space-y-2">
+                    {photos.length > 1 && <p className="text-sm font-medium">{t("photos_n", { n: photos.length })}</p>}
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {photos.map((p, i) => (
+                        <li key={p.id} className="m-pop flex gap-3 rounded-2xl bg-well p-2.5">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.url} alt={t("photo_n_of", { i: i + 1 })} className="size-20 shrink-0 rounded-xl bg-card object-contain" />
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-sm font-semibold">
+                                {t("photo_n_of", { i: i + 1 })} · <span className="font-normal text-muted-foreground">{t("photo_what")}</span>
+                              </p>
+                              <button
+                                type="button"
+                                aria-label={t("photo_remove")}
+                                onClick={() => removePhoto(p.id)}
+                                className="press grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground"
+                              >
+                                <X className="size-4" />
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("photo_what")}>
+                              {(["qr", "screenshot"] as const).map((k) => (
+                                <button
+                                  key={k}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={p.kind === k}
+                                  onClick={() => setPhotoKind(p.id, k)}
+                                  className={cn(
+                                    "press flex h-9 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-medium",
+                                    p.kind === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground",
+                                    !p.kind && "border-v-warn-arc",
+                                  )}
+                                >
+                                  {k === "qr" ? <QrCode className="size-4" aria-hidden /> : <ScanText className="size-4" aria-hidden />}
+                                  {k === "qr" ? t("photo_qr") : t("photo_screenshot")}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {showSenderFields && (
+                  <div className="m-fade grid gap-3 sm:grid-cols-2">
+                    <label className="space-y-1 text-sm font-medium">
+                      <span>{t("who_sent")}</span>
+                      <Input value={sender} maxLength={64} placeholder={t("who_sent_hint")} onChange={(e) => setSender(e.target.value)} className="h-11 text-base" />
+                    </label>
+                    <fieldset className="space-y-1 text-sm font-medium">
+                      <legend className="mb-1">{t("channel")}</legend>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CHANNELS.map((c) => (
                           <button
                             type="button"
-                            aria-label={t("photo_remove")}
-                            onClick={() => removePhoto(p.id)}
-                            className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                            key={c}
+                            aria-pressed={channel === c}
+                            onClick={() => setChannel(channel === c ? "" : c)}
+                            className={cn(
+                              "press h-9 rounded-full border-2 px-3 text-sm",
+                              channel === c ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-foreground",
+                            )}
                           >
-                            <X className="size-4" />
+                            {t(`ch_${c}` as StringKey)}
                           </button>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("photo_what")}>
-                          {(["qr", "screenshot"] as const).map((k) => (
-                            <button
-                              key={k}
-                              type="button"
-                              role="radio"
-                              aria-checked={p.kind === k}
-                              onClick={() => setPhotoKind(p.id, k)}
-                              className={cn(
-                                "flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium",
-                                p.kind === k ? "border-primary bg-secondary text-secondary-foreground ring-2 ring-primary/30" : "hover:bg-muted",
-                                !p.kind && "border-v-warn-arc/60",
-                              )}
-                            >
-                              {k === "qr" ? <QrCode className="size-4" aria-hidden /> : <ScanText className="size-4" aria-hidden />}
-                              {k === "qr" ? t("photo_qr") : t("photo_screenshot")}
-                            </button>
-                          ))}
-                        </div>
+                        ))}
                       </div>
-                    </li>
-                  ))}
-                </ul>
+                    </fieldset>
+                  </div>
+                )}
               </div>
-            )}
 
-            {showSenderFields && (
-              <div className="mb-3 grid gap-3 sm:grid-cols-2">
-                <label className="space-y-1 text-sm">
-                  <span className="text-muted-foreground">{t("who_sent")}</span>
-                  <Input value={sender} maxLength={64} placeholder={t("who_sent_hint")} onChange={(e) => setSender(e.target.value)} className="h-11 text-base" />
-                </label>
-                <label className="space-y-1 text-sm">
-                  <span className="text-muted-foreground">{t("channel")}</span>
-                  <select
-                    value={channel}
-                    onChange={(e) => setChannel(e.target.value as Channel)}
-                    className="h-11 w-full rounded-lg border bg-background px-2 text-base"
-                  >
-                    <option value="">—</option>
-                    {CHANNELS.map((c) => (
-                      <option key={c} value={c}>
-                        {t(`ch_${c}` as StringKey)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-              <input
-                ref={fileRef}
-                type="file"
-                multiple
-                accept="image/png,image/jpeg,image/webp"
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                  addFileList(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-              <input
-                ref={camRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                  addFileList(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-              {mic.supported && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-pressed={mic.listening}
-                  className={cn(
-                    "h-11 gap-2 px-3 text-[0.95rem]",
-                    mic.listening && "border-v-scam-arc/60 bg-v-scam-bg text-v-scam-fg hover:bg-v-scam-bg hover:text-v-scam-fg",
-                  )}
-                  onClick={() => (mic.listening ? mic.stop() : mic.start())}
-                >
-                  {mic.listening ? <Square className="size-4 fill-current" aria-hidden /> : <Mic className="size-5" aria-hidden />}
-                  {mic.listening ? t("mic_stop") : t("mic_btn")}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11 gap-2 px-3 text-[0.95rem]"
-                disabled={photos.length >= MAX_PHOTOS}
-                onClick={() => fileRef.current?.click()}
-              >
-                <ImagePlus className="size-5" aria-hidden /> {photos.length ? t("add_more_photos") : t("add_photo")}
-              </Button>
-              <Button type="button" variant="outline" className="h-11 gap-2 px-3 text-[0.95rem] sm:hidden" onClick={() => camRef.current?.click()}>
-                <Camera className="size-5" aria-hidden /> {t("take_photo")}
-              </Button>
-              {detected.kind !== "upi" && detected.kind !== "qr_text" && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11 px-3 text-[0.95rem]"
-                  onClick={() => setShowDetails((s) => !s)}
-                  aria-expanded={showDetails}
-                >
-                  {t("more_details")}
-                </Button>
-              )}
-              <Button type="submit" disabled={busy} className="ml-auto h-12 min-w-36 gap-2 rounded-xl px-6 text-lg font-semibold">
-                {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
-                {busy ? t("checking") : t("check_btn")}
-              </Button>
-            </div>
-            {busy && photos.some((p) => p.kind === "screenshot") && <p className="mt-2 text-sm text-muted-foreground">{t("reading_image")}</p>}
-          </form>
-        </ViewTransition>
-
-        {error && (
-          <p className="rounded-xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
-            {error}
-          </p>
-        )}
-
-        {ttsSupported && (
-          <div className="flex justify-center">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={readAloud}
-              onClick={() => setReadAloud(!readAloud)}
-              className={cn(
-                "flex h-11 items-center gap-2.5 rounded-full border px-4 text-[0.95rem] font-medium",
-                readAloud ? "border-primary bg-secondary text-secondary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Volume2 className="size-5" aria-hidden />
-              {t("read_aloud_toggle")}
-              <span className={cn("relative h-6 w-10 rounded-full transition-colors", readAloud ? "bg-primary" : "bg-input")} aria-hidden>
-                <span
-                  className={cn(
-                    "absolute top-0.5 size-5 rounded-full bg-background shadow transition-[left]",
-                    readAloud ? "left-[1.125rem]" : "left-0.5",
-                  )}
+              <div className="flex flex-wrap items-center gap-1 px-1 pt-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  multiple
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  tabIndex={-1}
+                  onChange={(e) => {
+                    addFileList(e.target.files);
+                    e.target.value = "";
+                  }}
                 />
-              </span>
-            </button>
-          </div>
-        )}
+                <input
+                  ref={camRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  tabIndex={-1}
+                  onChange={(e) => {
+                    addFileList(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+                {mic.supported && (
+                  <button
+                    type="button"
+                    aria-pressed={mic.listening}
+                    className={cn(tool, mic.listening && "bg-v-scam-bg text-v-scam-fg hover:bg-v-scam-bg")}
+                    onClick={() => (mic.listening ? mic.stop() : mic.start())}
+                  >
+                    {mic.listening ? <Square className="size-4 fill-current" aria-hidden /> : <Mic className="size-5" aria-hidden />}
+                    {mic.listening ? t("mic_stop") : t("mic_btn")}
+                  </button>
+                )}
+                <button type="button" className={tool} disabled={photos.length >= MAX_PHOTOS} onClick={() => fileRef.current?.click()}>
+                  <ImagePlus className="size-5" aria-hidden /> {photos.length ? t("add_more_photos") : t("add_photo")}
+                </button>
+                <button type="button" className={cn(tool, "sm:hidden")} onClick={() => camRef.current?.click()}>
+                  <Camera className="size-5" aria-hidden /> {t("take_photo")}
+                </button>
+                {detected.kind !== "upi" && detected.kind !== "qr_text" && (
+                  <button
+                    type="button"
+                    className={cn(tool, "text-muted-foreground underline underline-offset-4")}
+                    onClick={() => setShowDetails((s) => !s)}
+                    aria-expanded={showDetails}
+                  >
+                    {t("more_details")}
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="press mt-1 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-8 text-[1.1rem] font-bold text-primary-foreground hover:bg-primary-hover disabled:opacity-70 sm:ml-auto sm:mt-0 sm:w-auto"
+                >
+                  {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
+                  {busy ? t("checking") : t("check_btn")}
+                </button>
+              </div>
+              {busy && photos.some((p) => p.kind === "screenshot") && <p className="px-3 pt-2 text-sm text-muted-foreground">{t("reading_image")}</p>}
+            </form>
+          </ViewTransition>
 
-        {samples.length > 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm text-muted-foreground">{t("try_example")}</span>
-            {samples.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => loadSample(s)}
-                title={s.description}
-                className="rounded-full border bg-card px-3 py-1.5 text-sm hover:border-primary hover:text-primary"
-              >
-                {s.title}
+          {error && (
+            <p className="rounded-2xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
+              {error}
+            </p>
+          )}
+          {current && (
+            <p>
+              <button className="press rounded-full px-1 font-semibold underline underline-offset-4" onClick={() => startTransition(() => setView("result"))}>
+                {t("back_to_result")}
               </button>
-            ))}
-          </div>
-        )}
+            </p>
+          )}
+        </div>
 
-        <p className="text-center text-sm text-muted-foreground">{t("privacy_line")}</p>
-        <InstallHint />
-        {current && (
-          <p className="text-center">
-            <button className="text-primary underline underline-offset-2" onClick={() => startTransition(() => setView("result"))}>
-              {t("back_to_result")}
-            </button>
-          </p>
-        )}
+        <div className="m-rise min-w-0 space-y-6" style={{ animationDelay: "240ms" }}>
+          {samples.length > 0 && (
+            <section>
+              <p className="text-[0.95rem] font-semibold">{t("try_example")}</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {samples.map((s) => (
+                  <li key={s.id} className="min-w-0 max-w-full">
+                    <button
+                      type="button"
+                      onClick={() => loadSample(s)}
+                      title={s.description}
+                      className="press max-w-full rounded-full border-2 border-foreground bg-card px-4 py-2 text-left text-[0.95rem] font-medium hover:bg-brand hover:text-brand-ink"
+                    >
+                      {s.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <ReadAloudSwitch className="bg-card" />
+          <p className="text-sm text-muted-foreground">{t("privacy_line")}</p>
+          <InstallHint />
+        </div>
       </div>
     </div>
   );
