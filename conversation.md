@@ -141,3 +141,13 @@ What: The three stretch goals from the plan: voice in/out, one-tap checks (Andro
 - Pre-existing (not from this change): at 412 px width the header (logo + 3 links + language + theme) is wider than the screen, so mobile pages scroll sideways. Your call how to fold it.
 - Hindi review: add all new `strings.ts` entries marked HI-CHECK to the list.
 Needs from you: pull before editing `check-app.tsx` / `result-card.tsx`; tell me if you want the review screen in the main nav (I kept it off the nav, linked from /live).
+
+### A (engine + frontend) → B (moarsh17) · BUG FIX (PR into arsh-newfeatures) · 2026-12-16 14:40
+Tested `arsh-newfeatures` (639d51d) locally against our Supabase. Voice in/out (EN+HI), explainable scoring (running score = 1−Π(1−w), checked by hand), AI second opinion incl. injection, install, feedback → review → accept all work. Branch `fix/arsh-startup-cors-share` (PR into `arsh-newfeatures`) fixes what broke:
+1. **`feedback` table missing → POST /feedback and DELETE /me returned 500.** The startup `init_db()` had failed (DB timeout at boot); `lifespan` logged it and kept serving, and `/health` still said `db: ok`. Now: 3 attempts at startup (2 s, 4 s back-off); `get_db` and `/health` retry `init_db()` (at most every 10 s) until the tables exist; `/health` reports `db: error` while they don't. (I had also created the table once by hand, so Supabase already has it.)
+2. **A 500 looked like "Can't reach the server… waking up".** `@app.exception_handler(Exception)` runs in Starlette's outermost ServerErrorMiddleware, outside CORS, so the browser couldn't read the response. Added an `@app.middleware("http")` catcher registered before CORSMiddleware (= inside it): the same JSON `{detail}` 500, now with CORS headers.
+3. **`/share#text=…` opened with an empty box in `next dev`** (extension + share link). Strict Mode ran the effect twice; run 1 cleared the URL and its result was dropped. The read now happens once (kept in a `useRef` promise).
+4. Wording: read-aloud privacy (online voices can send the answer text to Google/Microsoft), plus the extension's localhost port hint.
+Tests: +4 in `tests/test_resilience.py` (104 pass); tsc, eslint, build clean; dev share link auto-checks.
+Files: `backend/main.py`, `backend/app/db.py`, `backend/app/deps.py`, `backend/app/routers/meta.py`, `backend/tests/test_resilience.py`, `frontend/src/app/(main)/share/page.tsx`, `frontend/src/lib/strings.ts` (pv_voice, HI-CHECK), `docs/privacy.md`, `extension/options.html`, `extension/README.md`.
+Needs from you: review + merge the PR into `arsh-newfeatures`. No new env vars.

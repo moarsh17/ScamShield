@@ -18,7 +18,7 @@ Name, phone number of the user, readable IP address, location, message text, scr
 ## Who else sees data
 - **Screenshots** (`POST /check/image` with `kind=screenshot`) are sent to Google Gemini only to read the text. On the free tier Google may use inputs to improve its products. QR images are decoded on our server and never sent anywhere.
 - `POST /explain` sends the message text to Gemini. The UI calls it only when the user taps "Ask AI to double-check", and says so under the button. For a screenshot it sends the text already read from it, never the image.
-- **Voice input** uses the browser's own speech recognition (Web Speech API). In Chrome, the audio goes to Google's speech service to become text; we only receive the typed text, and only if the user then taps Check. Read-aloud uses the device's voices, offline.
+- **Voice input** uses the browser's own speech recognition (Web Speech API). In Chrome, the audio goes to Google's speech service to become text; we only receive the typed text, and only if the user then taps Check. Read-aloud uses the device's voices. When the device has no voice for the language (e.g. Windows without a Hindi voice), Chrome or Edge may use an online voice, which sends the answer text to Google or Microsoft.
 - **Share target** (Android): shared text and screenshots stay on the phone (service worker Cache Storage) until `/share` reads them once and deletes them; then the normal check runs. The browser extension passes the selected text in the URL `#fragment`, which is never sent to a server.
 - Supabase hosts the Postgres database. Row Level Security is on for every table, with no policies, so Supabase's public API can't read them; only our backend (direct Postgres connection) can.
 

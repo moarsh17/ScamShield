@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..db import db_ok
+from ..db import db_ok, ensure_tables
 from ..deps import client_ip, compute_net_hash, get_db
 from ..engine.pack import get_pack
 from ..models import Target
@@ -29,7 +29,7 @@ def health() -> dict:
     s = get_settings()
     return {
         "status": "ok",
-        "db": "ok" if db_ok() else "error",
+        "db": "ok" if db_ok() and ensure_tables() else "error",
         "mock_ai": s.mock_ai,
         "pack_version": get_pack().version,
         "app_name": s.app_name,

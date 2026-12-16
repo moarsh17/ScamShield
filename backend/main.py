@@ -4,6 +4,7 @@ Run locally:  venv\\Scripts\\python -m uvicorn main:app --reload --port 8000   (
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -31,7 +32,15 @@ async def lifespan(_: FastAPI):
     get_pack()  # load and compile the data files once
     ensure_sample_images()
     try:
-        init_db()
+        for attempt in range(1, 4):  # a flaky first connection shouldn't leave tables missing
+            try:
+                init_db()
+                break
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Database setup attempt %d/3 failed: %s", attempt, exc.__class__.__name__)
+                if attempt == 3:
+                    raise
+                await asyncio.sleep(2 * attempt)
         with SessionLocal() as db:
             purge_old_net_hashes(db)
             seeded = seed_if_empty(db)
@@ -49,6 +58,19 @@ app = FastAPI(
     "Rules decide; AI only reads screenshots. See docs/contract.md.",
     lifespan=lifespan,
 )
+
+# Registered before CORSMiddleware, so it sits INSIDE it: an unexpected error becomes a JSON 500 that still
+# carries the CORS headers. (The @app.exception_handler(Exception) below runs in Starlette's outermost
+# ServerErrorMiddleware, outside CORS: the browser can't read that response and the app showed
+# "Can't reach the server" instead of the real error.)
+@app.middleware("http")
+async def unhandled_inside_cors(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as exc:  # noqa: BLE001
+        log.exception("Unhandled error: %s", exc.__class__.__name__)
+        return JSONResponse(status_code=500, content={"detail": "Something went wrong on our side. Please try again."})
+
 
 app.add_middleware(
     CORSMiddleware,

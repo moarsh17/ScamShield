@@ -247,8 +247,8 @@ export const STRINGS = {
     hi: "हम कोई परमिशन नहीं माँगते। कैमरा सिर्फ़ तब, जब आप “फ़ोटो खींचें” दबाएँ, और माइक सिर्फ़ “बोलें” इस्तेमाल करते समय।", // HI-CHECK
   },
   pv_voice: {
-    en: "Voice: when you tap “Speak”, your browser turns your voice into text (Chrome sends the audio to Google for this). We only get the text, and we don't save it. Reading aloud happens on your phone.",
-    hi: "आवाज़: “बोलें” दबाने पर आपका ब्राउज़र आवाज़ को टेक्स्ट में बदलता है (Chrome इसके लिए आवाज़ Google को भेजता है)। हमें सिर्फ़ टेक्स्ट मिलता है, और हम उसे सेव नहीं करते। बोलकर सुनाना आपके फ़ोन पर ही होता है।", // HI-CHECK
+    en: "Voice: when you tap “Speak”, your browser turns your voice into text (Chrome sends the audio to Google for this). We only get the text, and we don't save it. Reading aloud uses your device's voices; if it has none for your language, the browser may use an online voice, which sends the answer text to Google or Microsoft.",
+    hi: "आवाज़: “बोलें” दबाने पर आपका ब्राउज़र आवाज़ को टेक्स्ट में बदलता है (Chrome इसके लिए आवाज़ Google को भेजता है)। हमें सिर्फ़ टेक्स्ट मिलता है, और हम उसे सेव नहीं करते। बोलकर सुनाने के लिए आपके फ़ोन की आवाज़ इस्तेमाल होती है; अगर आपकी भाषा की आवाज़ न हो, तो ब्राउज़र ऑनलाइन आवाज़ इस्तेमाल कर सकता है, जो जवाब का टेक्स्ट Google या Microsoft को भेजती है।", // HI-CHECK
   },
   pv_ai: {
     en: "AI double-check: only if you tap it, the message text (never photos) is sent to Google Gemini for a second opinion.",

@@ -11,10 +11,11 @@ from fastapi import Header, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .db import SessionLocal
+from .db import SessionLocal, ensure_tables
 
 
 def get_db() -> Iterator[Session]:
+    ensure_tables()  # no-op once the tables exist
     db = SessionLocal()
     try:
         yield db

@@ -13,7 +13,7 @@ choose Share → Scam Shield on any message or screenshot (see `frontend/src/app
 1. Open `chrome://extensions` and switch on **Developer mode**.
 2. Click **Load unpacked** and choose this `extension/` folder.
 3. Open the extension's **Settings** and enter the web app address. Use the deployed `https://` URL, or
-   `http://localhost:3000` while you test locally.
+   `http://localhost:3000` (or whichever port it runs on) while you test locally.
 
 Keyboard shortcut: **Alt+Shift+S** opens the paste box.
 

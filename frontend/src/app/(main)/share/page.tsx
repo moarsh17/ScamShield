@@ -6,9 +6,10 @@
 // The shared content is read once, removed from the URL and cache, and checked straight away.
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckApp, type SharedInput } from "@/components/check-app";
-import { translate, useLang, useT } from "@/lib/prefs";
+import { type Lang, translate, useLang, useT } from "@/lib/prefs";
+
 
 const SHARE_CACHE = "share-target-v1";
 
@@ -37,26 +38,35 @@ async function readCachedShare(): Promise<SharedInput> {
   return { text: joinShared(m.title ?? "", m.text ?? "", m.url ?? ""), files };
 }
 
+/** Reads the shared input once and removes it from the URL. */
+async function takeShared(lang: Lang): Promise<SharedInput> {
+  const q = new URLSearchParams(window.location.search);
+  const h = new URLSearchParams(window.location.hash.slice(1));
+  let input: SharedInput = {};
+  if (q.get("shared") === "1") input = await readCachedShare().catch(() => ({}));
+  if (!input.text && !input.files?.length) {
+    input = { text: joinShared(h.get("title") ?? "", h.get("text") ?? "", h.get("url") ?? "") };
+  }
+  const dropped = h.get("files_dropped") === "1" || q.get("shared") === "0";
+  // Take the message out of the address bar and history.
+  window.history.replaceState(null, "", "/share");
+  return { ...input, autoRun: true, notice: dropped ? translate(lang, "share_files_dropped") : undefined };
+}
+
 export default function SharePage() {
   const t = useT();
   const lang = useLang();
   const [shared, setShared] = useState<SharedInput | null>(null);
+  // The read clears the URL, so it must happen exactly once. React Strict Mode (next dev) runs effects
+  // twice: the ref survives that, so the second run reuses the first read instead of an empty URL.
+  const taken = useRef<Promise<SharedInput> | null>(null);
 
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const q = new URLSearchParams(window.location.search);
-      const h = new URLSearchParams(window.location.hash.slice(1));
-      let input: SharedInput = {};
-      if (q.get("shared") === "1") input = await readCachedShare().catch(() => ({}));
-      if (!input.text && !input.files?.length) {
-        input = { text: joinShared(h.get("title") ?? "", h.get("text") ?? "", h.get("url") ?? "") };
-      }
-      const dropped = h.get("files_dropped") === "1" || q.get("shared") === "0";
-      // Take the message out of the address bar and history.
-      window.history.replaceState(null, "", "/share");
-      if (alive) setShared({ ...input, autoRun: true, notice: dropped ? translate(lang, "share_files_dropped") : undefined });
-    })();
+    taken.current ??= takeShared(lang);
+    taken.current.then((input) => {
+      if (alive) setShared(input);
+    });
     return () => {
       alive = false;
     };
