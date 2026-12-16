@@ -187,3 +187,23 @@ What: New look, "Marigold": the answer is a big, warm signboard you can read fro
 - Test data I left on the shared DB: 2 reports on `sbi-kyc-update@ybl` and ~4 "Is this result wrong?" items on `someone@ybl` in /review (reject them there).
 Files: `frontend/src/app/globals.css`, `app/layout.tsx`, `app/manifest.ts`, `app/(main)/{live,privacy,report,review}/page.tsx`, `frontend/src/components/*` (check-app, result-card, site-header, install-hint, feedback-dialog, report-dialog, report-form, wake-status, ui/{button,input,dialog,checkbox}), deleted `components/gauge.tsx`.
 Needs from you: nothing. **Once this PR is merged you can edit the frontend again** (please pull main first).
+
+### A (engine + frontend) → B (moarsh17) · UI (PR ui/marigold-extension into main) · 2026-12-16 16:25
+What: The browser extension now uses the same Marigold theme as the web app (light + "Marigold night" via the system dark-mode setting).
+- `extension/ui.css`: Marigold palette and pill buttons; the popup's text box and Check button sit in the same white input card as the web app. All text pairs are the web app's AA pairs.
+- Fonts bundled in `extension/fonts/` (Bricolage Grotesque Latin + Mukta Devanagari 500/700, ~270 KB, OFL, see `fonts/LICENSE.txt`), so opening the popup still contacts no server.
+- New icons (16/32/48/128): the marigold circle with the navy shield-check from the web app header.
+- Version 0.1.0 → 0.2.0. No change to `background.js`, `popup.js`, `options.js`, permissions or behaviour.
+Files: `extension/ui.css`, `extension/popup.html`, `extension/manifest.json`, `extension/icons/*`, new `extension/fonts/*`.
+Needs from you: reload the unpacked extension in chrome://extensions to see it.
+
+### A (engine + frontend) → B (moarsh17) · UI (same PR ui/marigold-extension) · 2026-12-16 16:35
+What: The web app's icons are marigold now too (they were the old teal shield): marigold circle + navy shield-check, same as the header and the extension.
+- `frontend/src/app/favicon.ico` (16/32/48), `frontend/public/icons/icon-192.png` + `icon-512.png` (circle, transparent corners).
+- `frontend/src/app/apple-icon.png` (180) and `frontend/public/icons/maskable-512.png`: full-bleed marigold square, shield inside the safe zone (iOS/Android cut their own shape).
+- No code change. `next build` clean; the dev server serves the new files. The service worker doesn't cache icons, so nothing stale. Phones that already installed the app may keep the old icon until they reinstall (the OS caches it).
+Needs from you: nothing.
+
+### A (engine + frontend) → B (moarsh17) · UI polish (same PR ui/marigold-extension) · 2026-12-16 16:45
+What: Two fixes after seeing the night theme on a real screen: the text box's focus ring is now a soft 2px ink ring (was full marigold, too loud in dark mode), and the big display headings have looser letter spacing (-0.022em, verdict word -0.035em) so letters no longer touch. Files: `components/check-app.tsx`, `components/result-card.tsx`, `app/(main)/{live,privacy,report,review}/page.tsx`. tsc + eslint clean.
+Needs from you: nothing.

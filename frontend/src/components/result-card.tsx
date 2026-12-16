@@ -511,7 +511,7 @@ export function ResultCard({
         </div>
         <p
           className={cn(
-            "font-display m-word mt-1 font-extrabold tracking-[-0.05em] [overflow-wrap:anywhere]",
+            "font-display m-word mt-1 font-extrabold tracking-[-0.035em] [overflow-wrap:anywhere]",
             lang === "hi" ? "leading-[1.15]" : "leading-[0.9]",
           )}
           // Short words ("Scam.") fill the board on a phone; long ones ("Suspicious.") still fit on one line.

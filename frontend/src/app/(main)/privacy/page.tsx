@@ -36,7 +36,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
       <div>
-        <h1 className="flex items-center gap-3 font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">
+        <h1 className="flex items-center gap-3 font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.022em] sm:text-[3.4rem]">
           <Lock className="size-9 shrink-0 rounded-full bg-brand p-1.5 text-brand-ink" aria-hidden /> {t("privacy_title")}
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">{t("privacy_sub")}</p>
