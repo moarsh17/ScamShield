@@ -209,7 +209,7 @@ export default function ReviewPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
       <div>
-        <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">{t("rv_title")}</h1>
+        <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.022em] sm:text-[3.4rem]">{t("rv_title")}</h1>
         <p className="mt-1 max-w-3xl text-muted-foreground">{t("rv_sub")}</p>
       </div>
 

@@ -465,7 +465,7 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
       <section className="pb-7 pt-6 sm:pb-10 sm:pt-12">
         <h1
           className={cn(
-            "font-display m-rise max-w-[15ch] text-[2.6rem] font-extrabold tracking-[-0.04em] sm:text-[4.2rem] lg:text-[5.4rem]",
+            "font-display m-rise max-w-[15ch] text-[2.6rem] font-extrabold tracking-[-0.022em] sm:text-[4.2rem] lg:text-[5.4rem]",
             lang === "hi" ? "leading-[1.2]" : "leading-[0.95]",
           )}
         >
@@ -527,7 +527,7 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
                 aria-label={t("input_placeholder")}
                 rows={photos.length ? 3 : 4}
                 maxLength={5000}
-                className="block w-full resize-none rounded-[1.25rem] bg-well p-4 text-[1.15rem] leading-relaxed outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring"
+                className="block w-full resize-none rounded-[1.25rem] bg-well p-4 text-[1.15rem] leading-relaxed outline-none focus-visible:outline-none focus:ring-2 focus:ring-foreground/35"
               />
 
               <div className="space-y-3 px-2 pt-3 empty:hidden">

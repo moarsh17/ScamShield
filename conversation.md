@@ -203,3 +203,7 @@ What: The web app's icons are marigold now too (they were the old teal shield): 
 - `frontend/src/app/apple-icon.png` (180) and `frontend/public/icons/maskable-512.png`: full-bleed marigold square, shield inside the safe zone (iOS/Android cut their own shape).
 - No code change. `next build` clean; the dev server serves the new files. The service worker doesn't cache icons, so nothing stale. Phones that already installed the app may keep the old icon until they reinstall (the OS caches it).
 Needs from you: nothing.
+
+### A (engine + frontend) → B (moarsh17) · UI polish (same PR ui/marigold-extension) · 2026-12-16 16:45
+What: Two fixes after seeing the night theme on a real screen: the text box's focus ring is now a soft 2px ink ring (was full marigold, too loud in dark mode), and the big display headings have looser letter spacing (-0.022em, verdict word -0.035em) so letters no longer touch. Files: `components/check-app.tsx`, `components/result-card.tsx`, `app/(main)/{live,privacy,report,review}/page.tsx`. tsc + eslint clean.
+Needs from you: nothing.

@@ -82,7 +82,7 @@ export default function LivePage() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">{t("live_title")}</h1>
+          <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.022em] sm:text-[3.4rem]">{t("live_title")}</h1>
           <p className="mt-1 text-muted-foreground">{t("live_sub")}</p>
         </div>
         <div className="flex items-center gap-3 text-sm">
