@@ -6,7 +6,6 @@ Scam Shield checks the things UPI scammers send: SMS and WhatsApp text, QR codes
 
 - Problem statement: **PS-3 · UPI Scam Shield**
 - Team: **ProjectArok**: Mohammad Arsh and Shlok Verma
-- Slides: [`docs/ScamShield-PS3.pptx`](docs/ScamShield-PS3.pptx)
 
 ---
 
