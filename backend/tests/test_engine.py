@@ -53,6 +53,21 @@ def test_collect_request_from_org_is_scam():
     assert "collect_from_org" in ids(r)
 
 
+def test_kyc_collect_request_is_labelled_fake_kyc():
+    # "kyc" in the payee's UPI ID: the collect request is a fake-KYC scam, not a refund scam.
+    r = analyze(EngineInput(kind="upi", upi_id="sbi.kyc.update@ybl", amount=1, note="SBI-KYC-Update verify account",
+                            request_type="collect"))
+    assert r.verdict == "scam" and r.scam_type["id"] == "fake_kyc"
+    assert next(f for f in r.flags if f.id == "collect_from_org").scam_type == "fake_kyc"
+    # KYC only in the note
+    r = analyze(EngineInput(kind="upi", upi_id="sbi-helpdesk@ybl", amount=1, note="Complete your KYC to avoid block",
+                            request_type="collect"))
+    assert r.scam_type["id"] == "fake_kyc"
+    # No KYC anywhere: still the refund-collect scam type
+    r = analyze(EngineInput(kind="upi", upi_id="sbi-refund@ybl", amount=4999, note="Refund", request_type="collect"))
+    assert r.scam_type["id"] == "refund_scan"
+
+
 def test_real_bank_sms_is_low_risk():
     r = text("Rs.2,500.00 credited to your A/c XX1234 on 15-12-26 by UPI Ref No 634512789012. "
              "Avl Bal Rs.12,345.67 -HDFC Bank", "VM-HDFCBK")

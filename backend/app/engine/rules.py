@@ -126,6 +126,11 @@ class Ctx:
         self.is_electricity = bool(self.find("electricity_context")) or any(
             b.id == "electricity" for b in self.brands_in(self.segments)
         )
+        # A KYC story: KYC words in the message / note, or "kyc" in the payee's UPI ID (sbi.kyc.update@ybl).
+        # Rules with a kyc_scam_type then count towards fake_kyc instead of their usual type.
+        self.is_kyc = bool(self.find("kyc_request")) or bool(
+            self.payee and ident_has_word(self.payee.split("@")[0], "kyc")
+        )
 
     # ---- helpers -------------------------------------------------------------------------
     def find(self, key: str, segments: list[Text] | None = None) -> tuple[Text, int, int] | None:
@@ -206,6 +211,8 @@ class Ctx:
         rule = self.pack.rules[rule_id]
         if self.is_electricity and rule.get("electricity_scam_type"):
             return rule["electricity_scam_type"]
+        if self.is_kyc and rule.get("kyc_scam_type"):
+            return rule["kyc_scam_type"]
         return rule.get("scam_type")
 
 
@@ -456,14 +463,15 @@ def r_collect_from_org(c: Ctx) -> Flag | None:
     words = [w for w in c.pack.raw["keywords.json"]["collect_org_words"]["en"]]
     words += [w for b in c.pack.brands for w in b.ident]
     hit_word = next((w for w in words if ident_has_word(name, w)), None)
+    scam_type = c.scam_type_for("collect_from_org")
     if hit_word:
-        return c.flag("collect_from_org", f"collect request from {c.payee}", c.amount_params())
+        return c.flag("collect_from_org", f"collect request from {c.payee}", c.amount_params(), scam_type=scam_type)
     if c.note:
         ev = c.evidence("collect_org_words", [c.note]) or (
             c.org_claim([c.note]) if c.brands_in([c.note]) else None
         )
         if ev:
-            return c.flag("collect_from_org", f'collect request · note "{ev}"', c.amount_params())
+            return c.flag("collect_from_org", f'collect request · note "{ev}"', c.amount_params(), scam_type=scam_type)
     return None
 
 

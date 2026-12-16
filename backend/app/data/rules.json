@@ -9,7 +9,7 @@
     "approve_request":          { "weight": 0.60, "severity": "critical", "scam_type": "refund_scan" },
     "qr_debit_claims_credit":   { "weight": 0.70, "severity": "critical", "scam_type": "refund_scan" },
     "mandate_qr":               { "weight": 0.60, "severity": "critical", "scam_type": "refund_scan" },
-    "collect_from_org":         { "weight": 0.55, "severity": "critical", "scam_type": "refund_scan" },
+    "collect_from_org":         { "weight": 0.55, "severity": "critical", "scam_type": "refund_scan", "kyc_scam_type": "fake_kyc" },
     "lookalike_handle":         { "weight": 0.45, "severity": "high",     "scam_type": "impersonation" },
     "unknown_psp_handle":       { "weight": 0.20, "severity": "low",      "scam_type": "impersonation" },
     "name_not_verified":        { "weight": 0.25, "severity": "medium",   "scam_type": "impersonation" },

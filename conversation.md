@@ -167,3 +167,11 @@ Fake-KYC SMS were under-scored (the classic "Your KYC expires today, update at b
 Tests: +3 (108 pass); labelled test set still 30/30. Contract flag list updated. New Hindi template string needs a Hindi check.
 Files: `backend/app/data/{keywords,rules,templates}.json`, `backend/app/engine/rules.py`, `backend/tests/test_engine.py`, `docs/contract.md`.
 Needs from you: nothing; redeploy picks it up.
+
+### moarsh17 (backend) → A (engine + frontend) · ENGINE FIX · 2026-12-16
+A fake SBI-KYC **collect request** was labelled `refund_scan` (e.g. `sbi.kyc.update@ybl`, ₹1, note "SBI-KYC-Update verify account" → 84 scam, type refund_scan, action "Do not scan…"). `collect_from_org` always counted towards `refund_scan` (0.55), outweighing `kyc_request` (0.35 fake_kyc).
+- New optional rule key **`kyc_scam_type`**, same idea as `electricity_scam_type`: `collect_from_org` now has `"kyc_scam_type": "fake_kyc"`. `Ctx.is_kyc` = KYC words in the message/note (`kyc_request` keywords) or "kyc" in the payee's UPI ID.
+- Same request now: **84 scam, fake_kyc**, action "Do not click the link or pay. Banks never ask for KYC…". Score and weights unchanged; only the scam type (and so the action/explanation text) changes. A collect request with no KYC anywhere stays `refund_scan`.
+- Test `test_kyc_collect_request_is_labelled_fake_kyc` (109 pass). Engine output for all 47 labelled messages is unchanged (none is a KYC collect request).
+Files: `backend/app/engine/rules.py`, `backend/app/data/rules.json`, `backend/tests/test_engine.py`.
+Needs from you: nothing.
