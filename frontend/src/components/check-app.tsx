@@ -385,7 +385,7 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
                     aria-selected={active}
                     onClick={() => startTransition(() => setCurrentId(h.id))}
                     className={cn(
-                      "flex max-w-xs items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-sm",
+                      "flex min-w-0 max-w-full items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-sm sm:max-w-xs",
                       V.box,
                       active ? "ring-3 ring-primary/40" : "opacity-80 hover:opacity-100",
                     )}

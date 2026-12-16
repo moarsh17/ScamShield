@@ -23,15 +23,15 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:gap-x-6 sm:h-16 sm:flex-nowrap sm:px-5 sm:py-0">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold text-foreground">
           <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
             <ShieldCheck className="size-5" aria-hidden />
           </span>
-          <span className="text-lg">{APP_NAME}</span>
+          <span className="whitespace-nowrap text-base sm:text-lg">{APP_NAME}</span>
         </Link>
 
-        <nav className="flex items-center gap-1" aria-label="Main">
+        <nav className="order-last -mx-1 flex w-full items-center gap-1 sm:order-none sm:mx-0 sm:w-auto" aria-label="Main">
           {LINKS.map((l) => {
             const active = l.href === "/" ? path === "/" : path.startsWith(l.href);
             return (
@@ -40,7 +40,7 @@ export function SiteHeader() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-[0.95rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  "flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-center text-[0.95rem] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:flex-none sm:px-3",
                   active && "bg-secondary text-secondary-foreground",
                 )}
               >
@@ -57,8 +57,9 @@ export function SiteHeader() {
             onClick={() => setLang(lang === "en" ? "hi" : "en")}
             lang={lang === "en" ? "hi" : "en"}
           >
-            <Languages className="size-4" aria-hidden />
-            {t("lang_switch")}
+            <Languages className="size-4 max-[359px]:hidden" aria-hidden />
+            <span className="hidden sm:inline">{t("lang_switch")}</span>
+            <span className="sm:hidden">{lang === "en" ? "हिंदी" : "English"}</span>
           </Button>
           <Button
             variant="outline"

@@ -84,7 +84,7 @@ def get_settings() -> Settings:
         log.warning("IP_HASH_SECRET is not set: using a random per-process secret.")
     origins = [o.strip().rstrip("/") for o in _str("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
     return Settings(
-        app_name=_str("APP_NAME", "Untitled"),
+        app_name=_str("APP_NAME", "Scam Shield"),
         app_env=_str("APP_ENV", "development"),
         database_url=_str("DATABASE_URL", "sqlite:///./dev.db"),
         gemini_api_key=_str("GEMINI_API_KEY"),

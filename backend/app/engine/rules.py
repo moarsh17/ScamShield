@@ -581,7 +581,9 @@ def r_info(c: Ctx) -> list[Flag]:
     elif c.qr_kind == "text":
         out.append(c.flag("qr_not_upi", c.qr_raw[:80]))
     if c.valid_upi and c.valid_upi.scheme == "pay" and c.valid_upi.pa:
-        out.append(c.flag("qr_pays_out", f"upi://pay · pa={c.valid_upi.pa}", {**c.amount_params(), "payee": c.valid_upi.pa}))
+        # A merchant QR (merchant code set) is a shop, not "a person you know".
+        fid = "qr_pays_shop" if c.valid_upi.is_merchant else "qr_pays_out"
+        out.append(c.flag(fid, f"upi://pay · pa={c.valid_upi.pa}", {**c.amount_params(), "payee": c.valid_upi.pa}))
     if c.valid_upi and c.valid_upi.sign:
         out.append(c.flag("qr_signed", "sign=…"))
     return out

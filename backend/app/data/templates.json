@@ -15,6 +15,7 @@
 
   "_comment_flag_actions": "When no scam type is found, the first fired flag listed here sets the action instead of the generic PIN line.",
   "flag_actions": {
+    "qr_pays_shop": { "en": "Scanning this QR pays this shop from your account. Check the shop name and amount before you enter your PIN.", "hi": "इस QR को स्कैन करने पर आपके खाते से इस दुकान को पैसे जाएंगे। PIN डालने से पहले दुकान का नाम और रकम देख लें।" },
     "qr_pays_out": { "en": "Scanning this QR sends money from your account. Pay only if you know this person and meant to pay them.", "hi": "इस QR को स्कैन करने पर आपके खाते से पैसे जाएंगे। तभी पैसे दें जब आप उन्हें जानते हों और पैसे देने थे।" },
     "collect_request": { "en": "Approving this sends money from your account. Approve only if you know them and expected to pay.", "hi": "अप्रूव करने पर आपके खाते से पैसे जाएंगे। तभी अप्रूव करें जब आप उन्हें जानते हों और पैसे देने थे।" }
   },
@@ -114,6 +115,7 @@
     "remote_access_app":        { "en": "It asks you to use a screen-sharing app. With it, they can see and control your phone.", "hi": "यह स्क्रीन शेयर करने वाला ऐप चलाने को कहता है। इससे वे आपका फोन देख और चला सकते हैं।" },
     "prize_words":              { "en": "It says you won a prize or lottery. You can't win something you never entered.", "hi": "यह कहता है कि आपने इनाम या लॉटरी जीती है। जिसमें आपने भाग नहीं लिया, वह आप जीत नहीं सकते।" },
     "approve_request":          { "en": "It asks you to approve a payment request. Approving a request always sends YOUR money out.", "hi": "यह पेमेंट रिक्वेस्ट अप्रूव करने को कहता है। रिक्वेस्ट अप्रूव करने से हमेशा आपके पैसे जाते हैं।" },
+    "qr_pays_shop":             { "en": "Scanning this QR pays {amount_en} to {payee}, a business account. It never sends money to you.", "hi": "इस QR को स्कैन करने पर {amount_hi} {payee} को जाएंगे, जो एक दुकान/बिज़नेस का खाता है। इससे आपको पैसे नहीं मिलते।" },
     "qr_pays_out":              { "en": "Scanning this QR pays {amount_en} to {payee}. It never sends money to you.", "hi": "इस QR को स्कैन करने पर {amount_hi} {payee} को जाएंगे। इससे आपको पैसे नहीं मिलते।" },
     "collect_request":          { "en": "This is a request to take {amount_en} from you. Approving it sends your money out. It never brings money in.", "hi": "यह आपसे {amount_hi} लेने की रिक्वेस्ट है। अप्रूव करने पर आपके पैसे जाएंगे, आएंगे नहीं।" },
     "relation_claim":           { "en": "It says it is someone close to you. Scammers often pretend to be family or friends. Check with them on a number you already have.", "hi": "इसमें खुद को आपका कोई अपना बताया गया है। धोखेबाज़ अक्सर रिश्तेदार या दोस्त बनते हैं। उनके पुराने नंबर पर पूछ लें।" },

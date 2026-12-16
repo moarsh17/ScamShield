@@ -151,3 +151,11 @@ Tested `arsh-newfeatures` (639d51d) locally against our Supabase. Voice in/out (
 Tests: +4 in `tests/test_resilience.py` (104 pass); tsc, eslint, build clean; dev share link auto-checks.
 Files: `backend/main.py`, `backend/app/db.py`, `backend/app/deps.py`, `backend/app/routers/meta.py`, `backend/tests/test_resilience.py`, `frontend/src/app/(main)/share/page.tsx`, `frontend/src/lib/strings.ts` (pv_voice, HI-CHECK), `docs/privacy.md`, `extension/options.html`, `extension/README.md`.
 Needs from you: review + merge the PR into `arsh-newfeatures`. No new env vars.
+
+### A (engine + frontend) → B (moarsh17) · FIX (same PR into arsh-newfeatures) · 2026-12-16
+More fixes on `fix/arsh-startup-cors-share`:
+1. **Merchant QR wording.** New info flag `qr_pays_shop` (weight 0) for a `upi://pay` QR with a merchant code. Its action says "pays this shop… check the shop name and amount", not "pay only if you know this person". Personal QRs still get `qr_pays_out`. Added to `docs/contract.md` flag list. New Hindi string marked for review. +1 test (105 pass).
+2. **APP_NAME default** "Untitled" → "Scam Shield" (`config.py`, `.env.example`, contract example).
+3. **Mobile layout (checked at 320 and 375 px; no page scrolls sideways now):** header wraps to two rows on phones (logo + Hindi/theme buttons, then the 3 links full width), one row from `sm` up as before; multi-photo result tabs capped at screen width; Live reports "Top scam types" grid no longer overflows (`grid-cols-1` + narrower label column on phones).
+Files: `backend/app/data/rules.json`, `backend/app/data/templates.json`, `backend/app/engine/rules.py`, `backend/app/config.py`, `backend/.env.example`, `backend/tests/test_engine.py`, `docs/contract.md`, `frontend/src/components/site-header.tsx`, `frontend/src/components/check-app.tsx`, `frontend/src/app/(main)/live/page.tsx`.
+No new env vars.

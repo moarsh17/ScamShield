@@ -38,6 +38,7 @@
     "qr_not_upi":               { "weight": 0,    "severity": "info",     "scam_type": null },
     "qr_signed":                { "weight": 0,    "severity": "info",     "scam_type": null },
     "qr_pays_out":              { "weight": 0,    "severity": "info",     "scam_type": null },
+    "qr_pays_shop":             { "weight": 0,    "severity": "info",     "scam_type": null },
     "allowlisted":              { "weight": 0,    "severity": "info",     "scam_type": null }
   }
 }

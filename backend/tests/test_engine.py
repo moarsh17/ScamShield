@@ -323,3 +323,10 @@ def test_personal_pay_qr_says_money_goes_out():
     assert r.verdict == "low_risk" and r.score == 0
     assert [f.id for f in r.flags] == ["qr_pays_out"]
     assert "₹500" in r.flags[0].en and r.action["en"].startswith("Scanning this QR sends money")
+
+
+def test_merchant_qr_says_shop_not_person():
+    r = analyze(EngineInput(kind="qr_text", qr_text="upi://pay?pa=example.shop@okaxis&pn=Example%20Kirana%20Store&mc=5411&cu=INR"), {})
+    assert r.verdict == "low_risk"
+    assert [f.id for f in r.flags] == ["qr_pays_shop"]
+    assert "person" not in r.action["en"] and "shop" in r.action["en"]

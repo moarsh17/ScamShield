@@ -111,13 +111,13 @@ export default function LivePage() {
             <Stat icon={GaugeIcon} label={t("p95")} value={d.totals.check_p95_ms == null ? "—" : `${Math.round(d.totals.check_p95_ms)} ms`} />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <section className="rounded-2xl border bg-card p-5">
               <h2 className="mb-4 font-semibold">{t("top_types")}</h2>
               {d.top_scam_types.length ? (
                 <ul className="space-y-3">
                   {d.top_scam_types.map((x) => (
-                    <li key={x.id} className="grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3">
+                    <li key={x.id} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 sm:grid-cols-[minmax(0,11rem)_1fr_auto]">
                       <span className="truncate text-[0.95rem]" title={bi(x)}>
                         {bi(x)}
                       </span>
