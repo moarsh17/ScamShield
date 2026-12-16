@@ -1,0 +1,38 @@
+# Render Blueprint for the Scam Shield backend (FastAPI).
+# Render -> New -> Blueprint -> pick this repo. Values marked sync: false are asked for once, in the
+# Render dashboard; they are never stored in this file. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: scamshield-api
+    runtime: python
+    plan: free
+    region: singapore # closest Render region to the Supabase project in Mumbai
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8 # the version the test suite runs on
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: Scam Shield
+      - key: MOCK_AI
+        value: "0"
+      - key: AI_TIMEOUT_SECONDS
+        value: "12" # Gemini OCR can take 7-8 s
+      - key: ALLOW_DEMO_RESET
+        value: "0" # the database is shared: set 1 only when you want /lab's "Demo reset" to work
+      # Secrets and deployment-specific values: entered in the dashboard.
+      - key: DATABASE_URL
+        sync: false # Supabase -> Connect -> Session pooler (port 5432)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false # reviewer token for /review
+      - key: CORS_ORIGINS
+        sync: false # the Vercel URL, e.g. https://scamshield.vercel.app (no trailing slash)
+      - key: IP_HASH_SECRET
+        generateValue: true # random, created once by Render; keeps network hashes stable across restarts
