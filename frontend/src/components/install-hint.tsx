@@ -3,7 +3,6 @@
 import { Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/prefs";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -35,29 +34,18 @@ export function InstallHint() {
 
   if (!evt) return null;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
-      <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
-          <Share2 className="size-5" aria-hidden />
-        </span>
+    <aside className="m-pop rounded-[1.5rem] bg-brand p-5 text-brand-ink">
+      <div className="flex items-start gap-3">
+        <Share2 className="mt-1.5 size-5 shrink-0" aria-hidden />
         <div className="min-w-0">
-          <p className="font-semibold">{t("install_title")}</p>
-          <p className="text-sm text-muted-foreground">{t("install_body", { app: APP_NAME })}</p>
+          <p className="font-display text-[1.45rem] font-extrabold leading-tight tracking-[-0.02em]">{t("install_title")}</p>
+          <p className="mt-1 text-[0.95rem] leading-relaxed">{t("install_body", { app: APP_NAME })}</p>
         </div>
       </div>
-      <div className="flex w-full justify-end gap-2 sm:w-auto">
-        <Button
-          variant="ghost"
-          className="h-11 px-3 text-[0.95rem]"
-          onClick={() => {
-            localStorage.setItem(DISMISS_KEY, "1");
-            setEvt(null);
-          }}
-        >
-          {t("install_dismiss")}
-        </Button>
-        <Button
-          className="h-11 px-4 text-[0.95rem]"
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="press h-11 rounded-full bg-brand-ink px-5 text-[0.95rem] font-bold text-white hover:opacity-90"
           onClick={async () => {
             await evt.prompt();
             await evt.userChoice.catch(() => null);
@@ -65,8 +53,18 @@ export function InstallHint() {
           }}
         >
           {t("install_btn")}
-        </Button>
+        </button>
+        <button
+          type="button"
+          className="press h-11 rounded-full px-4 text-[0.95rem] font-medium hover:bg-white/40"
+          onClick={() => {
+            localStorage.setItem(DISMISS_KEY, "1");
+            setEvt(null);
+          }}
+        >
+          {t("install_dismiss")}
+        </button>
       </div>
-    </div>
+    </aside>
   );
 }

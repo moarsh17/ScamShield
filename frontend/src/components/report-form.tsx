@@ -72,7 +72,7 @@ export function ReportForm({ prefill, onDone }: { prefill: ReportPrefill; onDone
     return (
       <div className="space-y-4">
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-v-low-fg" aria-hidden />
           <div>
             <p className="font-semibold">
               {res.counted ? t("report_thanks") : t("report_not_counted")}
@@ -89,7 +89,7 @@ export function ReportForm({ prefill, onDone }: { prefill: ReportPrefill; onDone
             )}
           </div>
         </div>
-        <p className="flex items-start gap-2 rounded-xl bg-secondary p-3 text-secondary-foreground">
+        <p className="flex items-start gap-2 rounded-2xl bg-accent p-3 text-accent-foreground">
           <PhoneCall className="mt-1 size-4 shrink-0" aria-hidden /> {t("report_call_1930")}
         </p>
         {onDone && (
@@ -108,7 +108,7 @@ export function ReportForm({ prefill, onDone }: { prefill: ReportPrefill; onDone
         {prefill.targets.length > 1 && (
           <div className="flex flex-col gap-2">
             {prefill.targets.map((x) => (
-              <label key={x.type + x.value} className="flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 has-checked:border-primary has-checked:bg-secondary">
+              <label key={x.type + x.value} className="flex cursor-pointer items-center gap-2 rounded-2xl border-2 p-3 has-checked:border-foreground has-checked:bg-accent has-checked:text-accent-foreground">
                 <input
                   type="radio"
                   name={`${id}-target`}
@@ -130,7 +130,7 @@ export function ReportForm({ prefill, onDone }: { prefill: ReportPrefill; onDone
             aria-label={t("report_what")}
             value={targetType}
             onChange={(e) => setTargetType(e.target.value as TargetType)}
-            className="h-11 rounded-lg border bg-background px-2 text-[0.95rem]"
+            className="h-11 rounded-xl border-2 border-input bg-card px-3 text-[0.95rem]"
           >
             {TYPES.map((x) => (
               <option key={x} value={x}>
@@ -157,7 +157,7 @@ export function ReportForm({ prefill, onDone }: { prefill: ReportPrefill; onDone
           id={`${id}-type`}
           value={scamType}
           onChange={(e) => setScamType(e.target.value as ScamTypeId)}
-          className="h-11 w-full rounded-lg border bg-background px-2 text-[0.95rem]"
+          className="h-11 w-full rounded-xl border-2 border-input bg-card px-3 text-[0.95rem]"
         >
           {SCAM_TYPES.map((s) => (
             <option key={s.id} value={s.id}>
@@ -167,18 +167,18 @@ export function ReportForm({ prefill, onDone }: { prefill: ReportPrefill; onDone
         </select>
       </div>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-3">
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3">
         <Checkbox checked={consent} onCheckedChange={(c) => setConsent(c === true)} className="mt-1" />
         <span className="text-sm leading-relaxed">
           {t("report_consent")}{" "}
-          <a href="/privacy" target="_blank" className="text-primary underline underline-offset-2">
+          <a href="/privacy" target="_blank" className="font-semibold underline underline-offset-2">
             {t("nav_privacy")}
           </a>
         </span>
       </label>
 
       {error && (
-        <p className="flex items-start gap-2 rounded-lg bg-v-scam-bg p-3 text-sm text-v-scam-fg" role="alert">
+        <p className="flex items-start gap-2 rounded-2xl bg-v-scam-bg p-3 text-sm text-v-scam-fg" role="alert">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
         </p>
       )}

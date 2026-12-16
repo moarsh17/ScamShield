@@ -1,18 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Noto_Sans, Noto_Sans_Devanagari } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Mukta } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PREFS_SCRIPT } from "@/lib/prefs";
 import "./globals.css";
 
-const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"] });
-const notoDeva = Noto_Sans_Devanagari({ variable: "--font-noto-deva", subsets: ["devanagari"] });
+// Marigold: Bricolage Grotesque (expressive Latin display + body) paired with Mukta (Devanagari, same open warmth).
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["wdth", "opsz"] });
+const mukta = Mukta({ variable: "--font-mukta", subsets: ["devanagari", "latin"], weight: ["400", "500", "600", "700", "800"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Scam Shield";
 
-export const viewport: Viewport = { themeColor: "#0f766e" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef3f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1522" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: `${APP_NAME} · Check UPI scams before you pay`,
@@ -25,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${noto.variable} ${notoDeva.variable} ${mono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${mukta.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
         <InlineScript html={PREFS_SCRIPT} />

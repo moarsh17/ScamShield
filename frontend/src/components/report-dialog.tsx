@@ -18,7 +18,7 @@ export function ReportDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl">{t("report_title")}</DialogTitle>
+          <DialogTitle className="font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.02em]">{t("report_title")}</DialogTitle>
           <DialogDescription>{t("report_masked_note")}</DialogDescription>
         </DialogHeader>
         {prefill && <ReportForm key={JSON.stringify(prefill)} prefill={prefill} onDone={() => onOpenChange(false)} />}

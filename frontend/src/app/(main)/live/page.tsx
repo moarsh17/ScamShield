@@ -33,11 +33,11 @@ function fmtTime(iso: string, lang: string) {
 
 function Stat({ icon: Icon, label, value }: { icon: typeof Activity; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-5">
+    <div className="rounded-[1.5rem] bg-card p-5">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Icon className="size-4" aria-hidden /> {label}
       </p>
-      <p className="mt-2 text-4xl font-bold tabular-nums">{value}</p>
+      <p className="font-display mt-2 text-[2.8rem] font-extrabold leading-none tabular-nums">{value}</p>
     </div>
   );
 }
@@ -79,10 +79,10 @@ export default function LivePage() {
   const ago = lastOk && now ? Math.max(0, Math.round((now - lastOk) / 1000)) : 0;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-5 py-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-4 sm:px-8 sm:pt-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">{t("live_title")}</h1>
+          <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[3.4rem]">{t("live_title")}</h1>
           <p className="mt-1 text-muted-foreground">{t("live_sub")}</p>
         </div>
         <div className="flex items-center gap-3 text-sm">
@@ -91,14 +91,14 @@ export default function LivePage() {
           )}
           {lastOk && (
             <span className="flex items-center gap-1.5 text-muted-foreground" aria-live="off">
-              <Radio className="size-4 text-primary" aria-hidden /> {t("updated_ago", { s: ago })}
+              <Radio className="size-4 text-v-low-fg" aria-hidden /> {t("updated_ago", { s: ago })}
             </span>
           )}
         </div>
       </div>
 
       {err && (
-        <p className="rounded-xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
+        <p className="rounded-2xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
           {err}
         </p>
       )}
@@ -112,8 +112,8 @@ export default function LivePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-            <section className="rounded-2xl border bg-card p-5">
-              <h2 className="mb-4 font-semibold">{t("top_types")}</h2>
+            <section className="rounded-[1.5rem] bg-card p-5">
+              <h2 className="mb-4 font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("top_types")}</h2>
               {d.top_scam_types.length ? (
                 <ul className="space-y-3">
                   {d.top_scam_types.map((x) => (
@@ -121,8 +121,8 @@ export default function LivePage() {
                       <span className="truncate text-[0.95rem]" title={bi(x)}>
                         {bi(x)}
                       </span>
-                      <span className="h-6 rounded-md bg-muted">
-                        <span className="block h-full rounded-md bg-primary transition-[width] duration-500" style={{ width: `${(x.count / max) * 100}%` }} />
+                      <span className="h-6 rounded-full bg-track">
+                        <span className="block h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(x.count / max) * 100}%` }} />
                       </span>
                       <span className="w-8 text-right font-semibold tabular-nums">{x.count}</span>
                     </li>
@@ -134,8 +134,8 @@ export default function LivePage() {
             </section>
 
             <div className="space-y-6">
-              <section className="rounded-2xl border bg-card p-5">
-                <h2 className="mb-3 font-semibold">{t("new_today")}</h2>
+              <section className="rounded-[1.5rem] bg-card p-5">
+                <h2 className="mb-3 font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("new_today")}</h2>
                 {d.new_targets_today.length ? (
                   <ul className="divide-y">
                     {d.new_targets_today.map((x) => (
@@ -169,13 +169,13 @@ export default function LivePage() {
                 )}
               </section>
 
-              <section className="rounded-2xl border bg-card p-5">
-                <h2 className="mb-3 font-semibold">{t("recent")}</h2>
+              <section className="rounded-[1.5rem] bg-card p-5">
+                <h2 className="mb-3 font-display text-[1.35rem] font-extrabold tracking-[-0.02em]">{t("recent")}</h2>
                 <ul className="space-y-2 text-[0.95rem]">
                   {d.recent_reports.map((x, i) => (
                     <li key={x.at + i} className="flex items-baseline gap-3">
                       <span className="w-14 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">{fmtTime(x.at, lang)}</span>
-                      <span className="shrink-0 rounded bg-secondary px-1.5 text-sm text-secondary-foreground">{bi(SCAM_LABEL[x.scam_type] ?? SCAM_LABEL.none)}</span>
+                      <span className="shrink-0 rounded-full bg-accent px-2 text-sm text-accent-foreground">{bi(SCAM_LABEL[x.scam_type] ?? SCAM_LABEL.none)}</span>
                       <span className="min-w-0 truncate font-mono text-sm">{x.target_display}</span>
                     </li>
                   ))}
