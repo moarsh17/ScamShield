@@ -26,6 +26,7 @@ const SCAM_TYPES: { id: ScamTypeId; en: string; hi: string }[] = [
   { id: "mistaken_credit", en: "“Sent by mistake, please return”", hi: "“गलती से भेजे, वापस करो”" },
   { id: "otp_remote_access", en: "Asks for OTP/PIN or a screen-sharing app", hi: "OTP/PIN या स्क्रीन-शेयर ऐप माँगना" },
   { id: "impersonation", en: "Pretending to be a bank, company or government", hi: "बैंक, कंपनी या सरकार बनकर धोखा" },
+  { id: "family_impersonation", en: "Pretending to be family or a friend", hi: "रिश्तेदार या दोस्त बनकर धोखा" },
 ];
 
 const TYPES: TargetType[] = ["upi_id", "phone", "sender_header", "url"];

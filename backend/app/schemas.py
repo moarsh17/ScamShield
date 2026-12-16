@@ -11,7 +11,7 @@ Channel = Literal["sms", "whatsapp", "call", "qr", "collect", "other"]
 TargetType = Literal["upi_id", "phone", "sender_header", "url"]
 ScamTypeId = Literal[
     "fake_kyc", "bill_disconnection", "refund_scan", "prize_lottery",
-    "mistaken_credit", "otp_remote_access", "impersonation", "none",
+    "mistaken_credit", "otp_remote_access", "impersonation", "family_impersonation", "none",
 ]
 Verdict = Literal["scam", "suspicious", "low_risk", "not_sure"]
 CommunityStatus = Literal["none", "seen", "community", "confirmed"]

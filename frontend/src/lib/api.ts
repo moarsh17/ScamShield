@@ -14,6 +14,7 @@ export type ScamTypeId =
   | "mistaken_credit"
   | "otp_remote_access"
   | "impersonation"
+  | "family_impersonation"
   | "none";
 
 export type Flag = Bilingual & { id: string; severity: Severity; weight: number; evidence: string };

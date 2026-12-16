@@ -142,6 +142,23 @@
     "hinglish": ["galti se", "galati se", "wapas", "vapas"]
   },
 
+  "relation_claim": {
+    "_comment": "Claims to be family or a friend ('I am your brother', 'my new number'). A bare 'bhai' is NOT enough: friends say it all the time.",
+    "en": [
+      "re:\\b(i\\s*am|i\\s*['’]?\\s*m|this\\s+is|it\\s*['’]?\\s*s|its)\\s+(your|ur)\\s+(own\\s+)?(brother|bro|sister|sis|son|daughter|cousin|uncle|aunty|auntie|aunt|nephew|niece|mother|father|mom|mum|dad|papa|husband|wife|friend|boss|beta|bhai|didi)\\b",
+      "re:\\b(this\\s+is\\s+)?my\\s+new\\s+(number|no)\\b",
+      "re:\\bhi\\s+(mom|mum|maa|dad|papa)\\b.{0,40}\\bnew\\s+(number|no|phone)\\b"
+    ],
+    "hi": [
+      "re:मैं\\s*(आपका|आपकी|तुम्हारा|तुम्हारी|तेरा|तेरी)\\s*(भाई|बहन|बेटा|बेटी|भतीजा|भांजा|भतीजी|भांजी|दोस्त|चाचा|मामा|पापा|मम्मी)",
+      "re:मेरा\\s*नया\\s*नंबर"
+    ],
+    "hinglish": [
+      "re:\\b(main|mai|me|mein)\\s+(tumhara|tumhari|aapka|aapki|apka|apki|tera|teri)\\s+(bhai|bhaiya|behen|behan|didi|beta|beti|bhatija|bhanja|dost|chacha|mama|papa|mummy)\\b",
+      "re:\\bmera\\s+naya\\s+(number|no)\\b"
+    ]
+  },
+
   "mistake_words": {
     "_comment": "Says the money was sent BY MISTAKE. mistaken_credit_return needs one of these, so 'I sent you 500, return it tomorrow' between friends does not fire.",
     "en": ["by mistake", "mistakenly", "wrongly", "wrong number", "wrong account", "accidentally", "by error", "in error"],

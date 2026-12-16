@@ -63,7 +63,7 @@ def scam_type_dict(pack: Pack, scam_type: str) -> dict[str, str]:
 
 
 def action_and_explanation(
-    pack: Pack, verdict: str, scam_type: str, not_sure_reason: str | None
+    pack: Pack, verdict: str, scam_type: str, not_sure_reason: str | None, flags: list[Flag] | None = None
 ) -> tuple[dict[str, str], dict[str, str]]:
     tpl = pack.templates
     v = tpl["verdicts"][verdict]
@@ -74,7 +74,10 @@ def action_and_explanation(
         flag_text = tpl["flags"].get(reason, {"en": "", "hi": ""})
         explanation = {"en": f"{v['en']} {flag_text['en']}".strip(), "hi": f"{v['hi']} {flag_text['hi']}".strip()}
         return action, explanation
-    if verdict == "low_risk":
+    flag_action = next((tpl.get("flag_actions", {})[f.id] for f in flags or [] if f.id in tpl.get("flag_actions", {})), None)
+    if scam_type == "none" and flag_action:
+        action = {"en": flag_action["en"], "hi": flag_action["hi"]}
+    elif verdict == "low_risk":
         extra = tpl["low_risk_extra"]
         if scam_type == "none":
             action = {"en": extra["en"], "hi": extra["hi"]}
@@ -108,7 +111,7 @@ def finalize(pack: Pack, flags: list[Flag], payee: str | None) -> dict[str, Any]
     not_sure_reason = next((f.id for f in flags if pack.rules.get(f.id, {}).get("forces_not_sure")), None)
     verdict = verdict_for(score, not_sure_reason is not None)
     scam_type = scam_type_for(flags)
-    action, explanation = action_and_explanation(pack, verdict, scam_type, not_sure_reason)
+    action, explanation = action_and_explanation(pack, verdict, scam_type, not_sure_reason, flags)
     flags.sort(key=lambda f: -f.weight)  # stable: equal weights keep rule order
     return {
         "score": score,

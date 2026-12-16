@@ -68,16 +68,16 @@ Body — one of three shapes, chosen by `kind`:
 ```
 - `verdict`: `scam` (≥ 70) · `suspicious` (40–69) · `low_risk` (< 40) · `not_sure` (input couldn't be read: never show it as safe). `confidence`: `high | medium | low`.
 - `flags` sorted by weight, highest first. `severity`: `critical | high | medium | low | info`. `info` flags have weight 0 and only explain.
-- `scam_type.id`: `fake_kyc | bill_disconnection | refund_scan | prize_lottery | mistaken_credit | otp_remote_access | impersonation | none`.
+- `scam_type.id`: `fake_kyc | bill_disconnection | refund_scan | prize_lottery | mistaken_credit | otp_remote_access | impersonation | family_impersonation | none` _(family_impersonation added)_.
 - `upi`: filled for a parsed `upi://` QR. _(changed)_ Also filled for `kind: "upi"` (scheme = `pay`/`collect`, `payee_name: null`), so the UI can show the app behind the handle. `null` otherwise.
 - `targets`: UPI IDs, phones, sender header, links found in the input, with community status `none | seen | community | confirmed`. Use these to pre-fill a report. Masked phone numbers (`98XXXXXX21`) are not targets.
 - `timing_ms` values are floats (ms, 2 decimals) _(changed: plan showed ints)_. `ocr` is an int or `null`.
 - Nothing from the check is stored except an anonymous `check_events` row.
 
 ### Flag ids
-Scoring flags: `urgency`, `threat_block`, `kyc_request`, `receive_by_scan`, `qr_debit_claims_credit`, `mandate_qr`, `collect_from_org`, `lookalike_handle`, `unknown_psp_handle`, `name_not_verified`, `org_but_personal`, `prefilled_amount_refund`, `sender_mobile_claims_org`, `sender_header_unknown`, `header_bank_mismatch`, `suspicious_link`, `otp_pin_request`, `remote_access_app`, `prize_words`, `advance_fee` _(added)_, `approve_request` _(added)_, `job_offer` _(added)_, `mistaken_credit_return`, `fake_credit_format`, `community_reported`, `community_seen`.
+Scoring flags: `urgency`, `threat_block`, `kyc_request`, `receive_by_scan`, `qr_debit_claims_credit`, `mandate_qr`, `collect_from_org`, `lookalike_handle`, `unknown_psp_handle`, `name_not_verified`, `org_but_personal`, `prefilled_amount_refund`, `sender_mobile_claims_org`, `sender_header_unknown`, `header_bank_mismatch`, `suspicious_link`, `otp_pin_request`, `remote_access_app`, `prize_words`, `advance_fee` _(added)_, `approve_request` _(added)_, `job_offer` _(added)_, `collect_request` _(added)_, `relation_claim` _(added)_, `mistaken_credit_return`, `fake_credit_format`, `community_reported`, `community_seen`.
 
-Info flags (weight 0): `qr_unreadable`, `ocr_failed`, `too_short` _(added)_, `qr_invalid_upi` _(added)_, `bharat_qr` — these five force `not_sure`; `qr_website`, `qr_not_upi`, `qr_signed`, `allowlisted` _(first three added)_.
+Info flags (weight 0): `qr_unreadable`, `ocr_failed`, `too_short` _(added)_, `qr_invalid_upi` _(added)_, `bharat_qr` — these five force `not_sure`; `qr_website`, `qr_not_upi`, `qr_signed`, `qr_pays_out` _(added)_, `allowlisted` _(first three added)_.
 
 ## POST /check/image
 `multipart/form-data`: `file` (PNG/JPEG/WebP ≤ 5 MB), `kind` = `qr | screenshot`, optional `context_text` (≤ 5,000), optional `sender` (≤ 64).

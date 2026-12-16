@@ -134,7 +134,7 @@ function UpiPanel({ r }: { r: CheckResult }) {
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-muted-foreground">{k}</dt>
-            <dd className="break-all">{v}</dd>
+            <dd className="[overflow-wrap:anywhere]">{v}</dd>
           </div>
         ))}
       </dl>

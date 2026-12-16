@@ -23,6 +23,8 @@
     "prize_words":              { "weight": 0.35, "severity": "high",     "scam_type": "prize_lottery" },
     "advance_fee":              { "weight": 0.55, "severity": "high",     "scam_type": "prize_lottery" },
     "job_offer":                { "weight": 0.35, "severity": "high",     "scam_type": null },
+    "collect_request":          { "weight": 0.25, "severity": "medium",   "scam_type": null },
+    "relation_claim":           { "weight": 0.30, "severity": "medium",   "scam_type": "family_impersonation" },
     "mistaken_credit_return":   { "weight": 0.70, "severity": "critical", "scam_type": "mistaken_credit" },
     "fake_credit_format":       { "weight": 0.40, "severity": "high",     "scam_type": "mistaken_credit" },
     "community_reported":       { "weight": 0.50, "severity": "high",     "scam_type": null },
@@ -35,6 +37,7 @@
     "qr_website":               { "weight": 0,    "severity": "info",     "scam_type": null },
     "qr_not_upi":               { "weight": 0,    "severity": "info",     "scam_type": null },
     "qr_signed":                { "weight": 0,    "severity": "info",     "scam_type": null },
+    "qr_pays_out":              { "weight": 0,    "severity": "info",     "scam_type": null },
     "allowlisted":              { "weight": 0,    "severity": "info",     "scam_type": null }
   }
 }

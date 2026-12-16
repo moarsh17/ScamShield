@@ -287,3 +287,39 @@ def test_fresh_set(capsys):
         print(f"\n[fresh set] {correct}/{len(rows)} · misses {misses}")
     assert legit_wrong == []
     assert correct / len(rows) >= 0.9
+
+
+# ---------------------------------------------------------------- collect requests + family claims
+def _upi(upi_id, amount=None, note=None, request_type="collect"):
+    return analyze(EngineInput(kind="upi", upi_id=upi_id, amount=amount, note=note, request_type=request_type), {})
+
+
+def test_collect_with_family_claim_is_suspicious():
+    r = _upi("shlokverma20@ybl", 500, "Send money I'm your brother")
+    assert r.verdict == "suspicious"
+    assert {f.id for f in r.flags} >= {"collect_request", "relation_claim"}
+    assert r.scam_type["id"] == "family_impersonation"
+    assert "number you already have" in r.action["en"]
+
+
+def test_plain_collect_is_low_risk_with_collect_action():
+    r = _upi("shlokverma20@ybl", 500)
+    assert r.verdict == "low_risk"
+    assert [f.id for f in r.flags] == ["collect_request"]
+    assert r.action["en"].startswith("Approving this sends money from your account")
+
+
+def test_pay_request_has_no_collect_flag():
+    assert _upi("shlokverma20@ybl", 500, request_type="pay").flags == []
+
+
+def test_bare_bhai_is_not_a_relation_claim():
+    for t in ("Bhai kal ka dinner 640 ka tha, tera share 320, GPay kar dena", "Bhai paise bhej diye, kal wapas kar dena"):
+        assert "relation_claim" not in {f.id for f in text(t, "+91 98XXXXXX11").flags}
+
+
+def test_personal_pay_qr_says_money_goes_out():
+    r = analyze(EngineInput(kind="qr_text", qr_text="upi://pay?pa=shlokverma20@okicici&pn=Shlok%20Verma&am=500.00&cu=INR"), {})
+    assert r.verdict == "low_risk" and r.score == 0
+    assert [f.id for f in r.flags] == ["qr_pays_out"]
+    assert "₹500" in r.flags[0].en and r.action["en"].startswith("Scanning this QR sends money")

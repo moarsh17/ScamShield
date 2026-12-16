@@ -458,6 +458,19 @@ def r_collect_from_org(c: Ctx) -> Flag | None:
     return None
 
 
+def r_collect_request(c: Ctx) -> Flag | None:
+    """Any collect request takes money out. Weak alone; collect_from_org covers the org case."""
+    if not c.is_collect or not c.payee or r_collect_from_org(c):
+        return None
+    amt = f"{inr(c.amount)} " if c.amount else ""
+    return c.flag("collect_request", f"collect request · {amt}to {c.payee}", c.amount_params())
+
+
+def r_relation_claim(c: Ctx) -> Flag | None:
+    ev = c.evidence("relation_claim")
+    return c.flag("relation_claim", f'"{ev}"') if ev else None
+
+
 def r_lookalike_handle(c: Ctx) -> Flag | None:
     fill = c.pack.templates["fill"]["app_unknown"]
     for vpa in c.vpas:
@@ -567,6 +580,8 @@ def r_info(c: Ctx) -> list[Flag]:
         out.append(c.flag("qr_website", c.qr_raw[:120]))
     elif c.qr_kind == "text":
         out.append(c.flag("qr_not_upi", c.qr_raw[:80]))
+    if c.valid_upi and c.valid_upi.scheme == "pay" and c.valid_upi.pa:
+        out.append(c.flag("qr_pays_out", f"upi://pay · pa={c.valid_upi.pa}", {**c.amount_params(), "payee": c.valid_upi.pa}))
     if c.valid_upi and c.valid_upi.sign:
         out.append(c.flag("qr_signed", "sign=…"))
     return out
@@ -576,6 +591,7 @@ RULES: list[Callable[[Ctx], Flag | None]] = [
     r_qr_debit_claims_credit,
     r_mandate_qr,
     r_collect_from_org,
+    r_collect_request,
     r_receive_by_scan,
     r_approve_request,
     r_otp_pin_request,
@@ -590,6 +606,7 @@ RULES: list[Callable[[Ctx], Flag | None]] = [
     r_prize_words,
     r_advance_fee,
     r_job_offer,
+    r_relation_claim,
     r_fake_credit_format,
     r_threat_block,
     r_prefilled_amount_refund,

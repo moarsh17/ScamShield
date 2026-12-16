@@ -13,6 +13,12 @@
     "hi": "अपना UPI PIN या OTP कभी किसी को न बताएं। पैसे पाने के लिए कभी PIN नहीं चाहिए।"
   },
 
+  "_comment_flag_actions": "When no scam type is found, the first fired flag listed here sets the action instead of the generic PIN line.",
+  "flag_actions": {
+    "qr_pays_out": { "en": "Scanning this QR sends money from your account. Pay only if you know this person and meant to pay them.", "hi": "इस QR को स्कैन करने पर आपके खाते से पैसे जाएंगे। तभी पैसे दें जब आप उन्हें जानते हों और पैसे देने थे।" },
+    "collect_request": { "en": "Approving this sends money from your account. Approve only if you know them and expected to pay.", "hi": "अप्रूव करने पर आपके खाते से पैसे जाएंगे। तभी अप्रूव करें जब आप उन्हें जानते हों और पैसे देने थे।" }
+  },
+
   "not_sure_actions": {
     "qr_unreadable":  { "en": "Couldn't read the QR. Retake the photo. Don't pay until you're sure.", "hi": "QR नहीं पढ़ पाए। दोबारा फोटो लें। पक्का होने तक पैसे न भेजें।" },
     "ocr_failed":     { "en": "Couldn't read the picture. Paste the message text instead. Don't pay until you're sure.", "hi": "तस्वीर नहीं पढ़ पाए। मैसेज का टेक्स्ट पेस्ट करें। पक्का होने तक पैसे न भेजें।" },
@@ -64,6 +70,13 @@
       "explain_en": "Someone wants your OTP, PIN or control of your phone. With it they can empty your account.",
       "explain_hi": "कोई आपका OTP, PIN या फोन का कंट्रोल चाहता है। इससे वह आपका खाता खाली कर सकता है।"
     },
+    "family_impersonation": {
+      "en": "Pretending to be family or a friend", "hi": "रिश्तेदार या दोस्त बनकर धोखा",
+      "action_en": "Call them on the number you already have before you pay or approve anything.",
+      "action_hi": "पैसे भेजने या अप्रूव करने से पहले, उनके पुराने नंबर पर फ़ोन करके पूछ लें।",
+      "explain_en": "Someone may be pretending to be a person you know, to get money from you.",
+      "explain_hi": "कोई आपका जान-पहचान वाला बनकर आपसे पैसे लेने की कोशिश कर सकता है।"
+    },
     "impersonation": {
       "en": "Pretending to be a bank, company or government", "hi": "बैंक, कंपनी या सरकार बनकर धोखा",
       "action_en": "Contact the organisation yourself, using its official app or number.",
@@ -101,6 +114,9 @@
     "remote_access_app":        { "en": "It asks you to use a screen-sharing app. With it, they can see and control your phone.", "hi": "यह स्क्रीन शेयर करने वाला ऐप चलाने को कहता है। इससे वे आपका फोन देख और चला सकते हैं।" },
     "prize_words":              { "en": "It says you won a prize or lottery. You can't win something you never entered.", "hi": "यह कहता है कि आपने इनाम या लॉटरी जीती है। जिसमें आपने भाग नहीं लिया, वह आप जीत नहीं सकते।" },
     "approve_request":          { "en": "It asks you to approve a payment request. Approving a request always sends YOUR money out.", "hi": "यह पेमेंट रिक्वेस्ट अप्रूव करने को कहता है। रिक्वेस्ट अप्रूव करने से हमेशा आपके पैसे जाते हैं।" },
+    "qr_pays_out":              { "en": "Scanning this QR pays {amount_en} to {payee}. It never sends money to you.", "hi": "इस QR को स्कैन करने पर {amount_hi} {payee} को जाएंगे। इससे आपको पैसे नहीं मिलते।" },
+    "collect_request":          { "en": "This is a request to take {amount_en} from you. Approving it sends your money out. It never brings money in.", "hi": "यह आपसे {amount_hi} लेने की रिक्वेस्ट है। अप्रूव करने पर आपके पैसे जाएंगे, आएंगे नहीं।" },
+    "relation_claim":           { "en": "It says it is someone close to you. Scammers often pretend to be family or friends. Check with them on a number you already have.", "hi": "इसमें खुद को आपका कोई अपना बताया गया है। धोखेबाज़ अक्सर रिश्तेदार या दोस्त बनते हैं। उनके पुराने नंबर पर पूछ लें।" },
     "job_offer":                { "en": "It offers easy money for simple online tasks. Real jobs don't pay you to like videos.", "hi": "यह आसान ऑनलाइन काम के बदले पैसे का लालच देता है। असली नौकरी वीडियो लाइक करने के पैसे नहीं देती।" },
     "advance_fee":              { "en": "It asks you to pay a fee to get money. Real prizes and refunds never need a fee.", "hi": "यह पैसे पाने के लिए फीस मांगता है। असली इनाम या रिफंड के लिए कभी फीस नहीं लगती।" },
     "mistaken_credit_return":   { "en": "Someone says they sent money by mistake and wants it back. This is a common trick.", "hi": "कोई कहता है कि उसने गलती से पैसे भेजे और वापस मांग रहा है। यह एक आम चाल है।" },
