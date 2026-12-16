@@ -330,3 +330,24 @@ def test_merchant_qr_says_shop_not_person():
     assert r.verdict == "low_risk"
     assert [f.id for f in r.flags] == ["qr_pays_shop"]
     assert "person" not in r.action["en"] and "shop" in r.action["en"]
+
+
+def test_kyc_with_short_link_is_scam_in_english_and_hindi():
+    for t in (
+        "Your KYC is pending, update at bit.ly/x",
+        "आपका KYC आज खत्म हो रहा है 👉 bit.ly/sbi-kyc",
+    ):
+        r = analyze(EngineInput(kind="text", text=t), {})
+        assert r.verdict == "scam", (t, r.score)
+        assert "kyc_with_link" in [f.id for f in r.flags]
+
+
+def test_kyc_notice_with_official_bank_link_is_not_combo():
+    r = analyze(EngineInput(kind="text", text="Dear customer, complete your KYC at https://www.onlinesbi.sbi or visit your branch."), {})
+    assert "kyc_with_link" not in [f.id for f in r.flags]
+    assert r.verdict != "scam"
+
+
+def test_hindi_ends_today_counts_as_urgency():
+    r = analyze(EngineInput(kind="text", text="आपका KYC आज खत्म हो रहा है"), {})
+    assert "urgency" in [f.id for f in r.flags]

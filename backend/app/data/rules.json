@@ -4,6 +4,7 @@
     "urgency":                  { "weight": 0.25, "severity": "medium",   "scam_type": null },
     "threat_block":             { "weight": 0.30, "severity": "medium",   "scam_type": "fake_kyc", "electricity_scam_type": "bill_disconnection" },
     "kyc_request":              { "weight": 0.35, "severity": "high",     "scam_type": "fake_kyc" },
+    "kyc_with_link":            { "weight": 0.4,  "severity": "high",     "scam_type": "fake_kyc" },
     "receive_by_scan":          { "weight": 0.70, "severity": "critical", "scam_type": "refund_scan" },
     "approve_request":          { "weight": 0.60, "severity": "critical", "scam_type": "refund_scan" },
     "qr_debit_claims_credit":   { "weight": 0.70, "severity": "critical", "scam_type": "refund_scan" },

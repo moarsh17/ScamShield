@@ -3,8 +3,8 @@
 
   "urgency": {
     "en": ["tonight", "today", "immediately", "urgent", "urgently", "last chance", "last date", "expires today", "expire today", "right now", "asap", "before midnight", "act now", "re:within\\s*\\d+\\s*(hours?|hrs?|minutes?|mins?)", "re:in\\s+(the\\s+)?next\\s+\\d+\\s*(hours?|hrs?|minutes?|mins?)"],
-    "hi": ["आज रात", "तुरंत", "तुरन्त", "अभी", "जल्दी", "आज ही"],
-    "hinglish": ["aaj raat", "turant", "abhi", "jaldi", "aaj hi"]
+    "hi": ["आज रात", "तुरंत", "तुरन्त", "अभी", "जल्दी", "आज ही", "आज खत्म", "आज ख़त्म", "आज समाप्त", "आज बंद", "आखिरी तारीख", "अंतिम तिथि", "आखिरी मौका", "re:\\d+\\s*(घंटे|घंटों|मिनट)\\s*(में|के अंदर)"],
+    "hinglish": ["aaj raat", "turant", "abhi", "jaldi", "aaj hi", "aaj khatam", "aaj expire", "aaj band", "last date aaj"]
   },
 
   "threat_block": {

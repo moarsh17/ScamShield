@@ -75,7 +75,7 @@ Body — one of three shapes, chosen by `kind`:
 - Nothing from the check is stored except an anonymous `check_events` row.
 
 ### Flag ids
-Scoring flags: `urgency`, `threat_block`, `kyc_request`, `receive_by_scan`, `qr_debit_claims_credit`, `mandate_qr`, `collect_from_org`, `lookalike_handle`, `unknown_psp_handle`, `name_not_verified`, `org_but_personal`, `prefilled_amount_refund`, `sender_mobile_claims_org`, `sender_header_unknown`, `header_bank_mismatch`, `suspicious_link`, `otp_pin_request`, `remote_access_app`, `prize_words`, `advance_fee` _(added)_, `approve_request` _(added)_, `job_offer` _(added)_, `collect_request` _(added)_, `relation_claim` _(added)_, `mistaken_credit_return`, `fake_credit_format`, `community_reported`, `community_seen`.
+Scoring flags: `urgency`, `threat_block`, `kyc_request`, `kyc_with_link` _(added)_, `receive_by_scan`, `qr_debit_claims_credit`, `mandate_qr`, `collect_from_org`, `lookalike_handle`, `unknown_psp_handle`, `name_not_verified`, `org_but_personal`, `prefilled_amount_refund`, `sender_mobile_claims_org`, `sender_header_unknown`, `header_bank_mismatch`, `suspicious_link`, `otp_pin_request`, `remote_access_app`, `prize_words`, `advance_fee` _(added)_, `approve_request` _(added)_, `job_offer` _(added)_, `collect_request` _(added)_, `relation_claim` _(added)_, `mistaken_credit_return`, `fake_credit_format`, `community_reported`, `community_seen`.
 
 Info flags (weight 0): `qr_unreadable`, `ocr_failed`, `too_short` _(added)_, `qr_invalid_upi` _(added)_, `bharat_qr` — these five force `not_sure`; `qr_website`, `qr_not_upi`, `qr_signed`, `qr_pays_out` _(added)_, `qr_pays_shop` _(added: merchant QRs)_, `allowlisted` _(first three added)_.
 
