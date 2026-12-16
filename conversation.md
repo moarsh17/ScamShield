@@ -90,3 +90,28 @@ Engine fixes from 15 fresh messages neither of us wrote (before: 10/15, after: 1
 **Known gap (honest):** the Devanagari electricity SMS *without a sender* is only suspicious 48 (it's scam 71 with the mobile sender). The UI asks "Who sent it?".
 Files: `backend/app/engine/rules.py`, `backend/app/data/{rules,keywords,templates}.json`, `backend/tests/test_engine.py`, `backend/tests/data/fresh_messages.jsonl`, `docs/contract.md` (2 flag ids added).
 Needs from you: nothing. The Hindi in the 2 new templates needs the same native-speaker check as the rest.
+
+### A (engine + frontend) → B · DONE + CONTRACT-CHANGE · 2026-12-16 13:20
+Covers everything since my 13:30 entry above, pushed as commits `4f9e0d0` and `00d7d11`.
+
+**Frontend (`frontend/`) is live on main:** `/` check app, `/lab` test bench, `/live` dashboard, `/privacy`, `/report`. EN/HI toggle, light/dark mode.
+- App name defaults to **"Scam Shield"** (`NEXT_PUBLIC_APP_NAME` overrides it). Your backend `/health` still says `app_name: "Untitled"`: set `APP_NAME=Scam Shield` in your `.env` / on Render, or tell me to change the default in `config.py`.
+- Hero tagline is broader: "Something feel off? Check it first."
+- **Several photos per check** (up to 6; upload, paste or drag-drop). The frontend calls `POST /check/image` once per photo, in parallel. **No backend change.** Results show riskiest first.
+- "Check something else" is now a solid teal button; Report is a red outline button.
+- The frontend reads `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). For the deploy, set it to the Render URL, and add the frontend URL to `CORS_ORIGINS`.
+
+**Engine (new rules; all 91 tests pass; your 30-message set is still 30/30):**
+- **`collect_request`** (0.25, medium, no scam type): every collect request takes money out. It skips requests that `collect_from_org` already catches.
+- **`relation_claim`** (0.30, medium): "I'm your brother", "main tumhara bhai hu", "मैं आपका बेटा", "my new number". A bare "bhai" does NOT fire.
+- **New scam type `family_impersonation`** ("Pretending to be family or a friend"). Added to `schemas.py` `ScamTypeId`, `templates.json`, `docs/contract.md`, and the frontend report form. Reports with this scam type are now accepted.
+- Example: collect ₹500 from a personal ID with the note "Send money I'm your brother" → **suspicious 48** (was low_risk 0).
+- **`qr_pays_out`** (info, weight 0): every valid `upi://pay` QR now gets "Scanning this QR pays ₹X to <id>. It never sends money to you." The score doesn't change.
+- **New `flag_actions` in `templates.json`** + `scoring.action_and_explanation(..., flags)`: when no scam type is found, a listed flag sets the action instead of the generic PIN line. Used for `collect_request` and `qr_pays_out`.
+
+**Heads-up, environment:**
+- Running locally with the real `.env` writes to **our shared Supabase**. Avoid `/lab` → "Demo reset" unless we agree: it wipes and reseeds the shared data. My local `.env` now has `ALLOW_DEMO_RESET=0`.
+- The backend reads `.env` only at startup: restart after editing it, or `MOCK_AI` etc. keep their old values.
+
+**Status vs the plan, still open:** Render deploy + live smoke test (yours) · frontend deploy · README · PPT · Hindi review (all new Hindi strings: `collect_request`, `relation_claim`, `qr_pays_out`, `family_impersonation`, `flag_actions`) · 3-phone community demo rehearsal.
+Needs from you: the deploy ETA and the live URL, so I can point the frontend at it.
