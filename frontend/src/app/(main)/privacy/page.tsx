@@ -1,0 +1,107 @@
+"use client";
+
+import { Lock, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ApiError, api } from "@/lib/api";
+import { useT } from "@/lib/prefs";
+import type { StringKey } from "@/lib/strings";
+
+const ROWS: [StringKey, StringKey, StringKey, StringKey][] = [
+  ["pv_check", "pv_check_store", "pv_check_why", "pv_check_long"],
+  ["pv_report", "pv_report_store", "pv_report_why", "pv_report_long"],
+  ["pv_net", "pv_net_store", "pv_net_why", "pv_net_long"],
+];
+
+export default function PrivacyPage() {
+  const t = useT();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function del() {
+    setBusy(true);
+    try {
+      const r = await api.deleteMe();
+      setMsg({ ok: true, text: t("delete_done", { n: r.deleted_reports }) });
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof ApiError ? e.detail : t("error_generic") });
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8 px-5 py-10">
+      <div>
+        <h1 className="flex items-center gap-3 text-3xl font-bold">
+          <Lock className="size-7 text-primary" aria-hidden /> {t("privacy_title")}
+        </h1>
+        <p className="mt-2 text-lg text-muted-foreground">{t("privacy_sub")}</p>
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border bg-card">
+        <table className="w-full text-left text-[0.95rem]">
+          <thead className="bg-muted text-muted-foreground">
+            <tr>
+              {(["pv_when", "pv_store", "pv_why", "pv_how_long"] as StringKey[]).map((k) => (
+                <th key={k} className="px-4 py-3 font-semibold">
+                  {t(k)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((r, i) => (
+              <tr key={i} className="border-t align-top">
+                {r.map((k) => (
+                  <td key={k} className="px-4 py-3">
+                    {t(k)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">{t("pv_never")}</h2>
+        <p>{t("pv_never_list")}</p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">{t("pv_others")}</h2>
+        <p>{t("pv_gemini")}</p>
+        <p>{t("pv_permissions")}</p>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border-2 border-v-scam-arc/30 bg-card p-5">
+        <h2 className="flex items-center gap-2 text-xl font-semibold">
+          <Trash2 className="size-5" aria-hidden /> {t("delete_title")}
+        </h2>
+        <p className="text-muted-foreground">{t("delete_body")}</p>
+        {!confirming ? (
+          <Button variant="outline" className="h-11 px-4 text-base" onClick={() => setConfirming(true)}>
+            {t("delete_btn")}
+          </Button>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <Button className="h-11 bg-destructive px-4 text-base text-white hover:bg-destructive/90" disabled={busy} onClick={del}>
+              {t("delete_confirm")}
+            </Button>
+            <Button variant="ghost" className="h-11 px-4 text-base" onClick={() => setConfirming(false)}>
+              {t("close")}
+            </Button>
+          </div>
+        )}
+        {msg && (
+          <p className={msg.ok ? "text-primary" : "text-v-scam-fg"} role="status">
+            {msg.text}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

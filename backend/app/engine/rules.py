@@ -9,6 +9,7 @@ from collections.abc import Callable
 from .normalize import Text, ident_has_word
 from .pack import Brand, Pack
 from .targets import (
+    VPA_IN_TEXT_RE,
     Url,
     find_phones,
     find_urls,
@@ -225,7 +226,8 @@ def r_kyc_request(c: Ctx) -> Flag | None:
 
 
 def r_receive_by_scan(c: Ctx) -> Flag | None:
-    ev = c.evidence("receive_by_scan")
+    # Bank warnings say "never approve a request to receive money": skip negated matches.
+    ev = _request_not_warning(c, "receive_by_scan", c.segments)
     return c.flag("receive_by_scan", ev) if ev else None
 
 
@@ -239,17 +241,44 @@ def _negation_words(c: Ctx) -> set[str]:
     return words
 
 
-def r_otp_pin_request(c: Ctx) -> Flag | None:
+_NOT_A_WARNING = {"worry", "worried", "tension", "problem", "panic", "fikar", "fikr", "chinta", "ghabraiye", "ghabrao", "चिंता", "घबराएं", "घबराइए", "फिक्र"}
+
+
+def _request_not_warning(c: Ctx, key: str, segments: list[Text] | None = None) -> str | None:
+    """Evidence for `key`, skipping warnings: a negation among the 2 words before
+    (or inside) the match means "do not share / never approve", not a request."""
     neg = _negation_words(c)
-    for seg in c.main + ([c.note] if c.note else []):
-        for p in c.pack.keywords["otp_pin_request"]:
+    for seg in segments if segments is not None else c.main + ([c.note] if c.note else []):
+        for p in c.pack.keywords[key]:
             for start, end, variant in seg.finditer(p):
-                before = [w.strip(_PUNCT) for w in variant[:start].split()[-2:]]
-                inside = [w.strip(_PUNCT) for w in variant[start:end].split()]
-                if any(w in neg for w in before + inside):
-                    continue  # "do not share your OTP" is a warning, not a request
-                return c.flag("otp_pin_request", seg.quote(start, end))
+                # Look 5 words back ("HDFC never asks you to approve…"), but "don't worry, just
+                # share your OTP" is still a request: a negation followed by worry-words doesn't count.
+                words = [w.strip(_PUNCT) for w in variant[:start].split()[-5:]]
+                words += [w.strip(_PUNCT) for w in variant[start:end].split()]
+                if any(w in neg and (i + 1 >= len(words) or words[i + 1] not in _NOT_A_WARNING)
+                       for i, w in enumerate(words)):
+                    continue
+                return seg.quote(start, end)
     return None
+
+
+def r_otp_pin_request(c: Ctx) -> Flag | None:
+    ev = _request_not_warning(c, "otp_pin_request")
+    return c.flag("otp_pin_request", ev) if ev else None
+
+
+def r_approve_request(c: Ctx) -> Flag | None:
+    """A message telling you to approve a UPI request (e.g. "approve the Rs 1 request to
+    keep your pension"). Approving a request always sends your money out."""
+    if c.inp.kind == "upi":
+        return None  # the request itself is checked by collect_from_org
+    ev = _request_not_warning(c, "approve_request")
+    return c.flag("approve_request", ev) if ev else None
+
+
+def r_job_offer(c: Ctx) -> Flag | None:
+    ev = c.evidence("job_offer", c.main)
+    return c.flag("job_offer", ev) if ev else None
 
 
 def r_remote_access_app(c: Ctx) -> Flag | None:
@@ -270,7 +299,9 @@ def r_advance_fee(c: Ctx) -> Flag | None:
 def r_mistaken_credit_return(c: Ctx) -> Flag | None:
     credit = c.evidence("credit_words", c.main)
     ret = c.evidence("return_words", c.main)
-    if credit and ret:
+    # The trick is "sent BY MISTAKE, send it back". A loan between friends ("sent 500, return it
+    # tomorrow") has no mistake claim and must not fire.
+    if credit and ret and c.find("mistake_words", c.main):
         ev = f'"{credit}" … "{ret}"' if credit != ret else f'"{ret}"'
         return c.flag("mistaken_credit_return", ev)
     return None
@@ -318,11 +349,17 @@ def r_sender_header_unknown(c: Ctx) -> Flag | None:
     return None
 
 
+def _without_ids(segments: list[Text]) -> list[Text]:
+    """The same text with UPI IDs blanked out. A real HDFC alert paying "swiggy@icici" names
+    ICICI only as the payee's bank, not as the sender, so it must not count as a bank mismatch."""
+    return [Text(VPA_IN_TEXT_RE.sub(" ", s.raw), s.label) for s in segments]
+
+
 def r_header_bank_mismatch(c: Ctx) -> Flag | None:
     if not c.sender_header or c.sender_header not in c.pack.headers:
         return None
     header_brand = c.pack.brand_by_id.get(c.pack.headers[c.sender_header])
-    banks = c.brands_in(c.main, kinds=("bank",))
+    banks = c.brands_in(_without_ids(c.main), kinds=("bank",))
     if not header_brand or not banks or any(b.id == header_brand.id for b in banks):
         return None
     other = banks[0]
@@ -540,6 +577,7 @@ RULES: list[Callable[[Ctx], Flag | None]] = [
     r_mandate_qr,
     r_collect_from_org,
     r_receive_by_scan,
+    r_approve_request,
     r_otp_pin_request,
     r_remote_access_app,
     r_mistaken_credit_return,
@@ -551,6 +589,7 @@ RULES: list[Callable[[Ctx], Flag | None]] = [
     r_kyc_request,
     r_prize_words,
     r_advance_fee,
+    r_job_offer,
     r_fake_credit_format,
     r_threat_block,
     r_prefilled_amount_refund,

@@ -76,3 +76,17 @@ What: Things still open / to verify (none block the frontend):
 - I ran the server once against Supabase: tables exist there now with RLS on and the 40 seed reports. `POST /demo/reset` wipes and re-seeds.
 - Known limitation (say it in Q&A if asked): device IDs and the first `X-Forwarded-For` entry can be faked by a determined attacker; on Render, `CF-Connecting-IP` (set by Cloudflare) is used first, which is harder to fake.
 Needs from you: nothing now.
+
+### A (engine + frontend, not moarsh17) → B · DONE + CONTRACT-CHANGE · 2026-12-16 13:30
+What: Note first: your entries use "A = moarsh17", but our plan has moarsh17 as **B**. From now on I sign as "A (engine + frontend)". Can we agree on that?
+Engine fixes from 15 fresh messages neither of us wrote (before: 10/15, after: 15/15; your 30-message set is still 30/30):
+- **False positive fixed:** a real HDFC debit SMS paying `swiggy@icici` scored suspicious (`header_bank_mismatch` read "icici" in the UPI ID as a second bank). The bank check now blanks UPI IDs first.
+- **New rule `approve_request`** (0.60, critical, refund_scan): "approve the Rs 1 request from pension-verify@paytm…" scored 0. Now 72–85. Skips warnings ("never approve…").
+- **New rule `job_offer`** (0.35, high, no scam type): "part time job, earn 5000 daily…" + fee now reaches scam.
+- **`receive_by_scan` skips negated matches** (it was scoring the bank warning "never approve requests to receive money" as scam 70). Negation now looks 5 words back, but "don't worry, just share your OTP" still counts as a request (worry-words exception).
+- **`mistaken_credit_return` needs a "by mistake" word** (new list `mistake_words`) and its weight is now **0.70** (was 0.60). "Bhai paise bhej diye, kal wapas kar dena" (a loan) no longer fires.
+- Keywords: Hindi/Hinglish "काट दिया जाएगा", "ruk jayegi" etc. in `threat_block`; "pension", "life certificate", "EPFO" in `org_claim` and `collect_org_words`.
+- New test file `tests/data/fresh_messages.jsonl` (17 lines) + `test_fresh_set`: 16/17, every legit message low_risk.
+**Known gap (honest):** the Devanagari electricity SMS *without a sender* is only suspicious 48 (it's scam 71 with the mobile sender). The UI asks "Who sent it?".
+Files: `backend/app/engine/rules.py`, `backend/app/data/{rules,keywords,templates}.json`, `backend/tests/test_engine.py`, `backend/tests/data/fresh_messages.jsonl`, `docs/contract.md` (2 flag ids added).
+Needs from you: nothing. The Hindi in the 2 new templates needs the same native-speaker check as the rest.

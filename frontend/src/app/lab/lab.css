@@ -1,0 +1,120 @@
+/* /lab only: beige paper + Win95 bevelled windows. Scoped under .lab so the judge UI is untouched. */
+.lab {
+  --w-face: #d4d0c8;
+  --w-light: #ffffff;
+  --w-shadow: #808080;
+  --w-dark: #404040;
+  --w-title-a: #0a246a;
+  --w-title-b: #3a6ea5;
+  --w-ink: #111111;
+  min-height: 100vh;
+  color: var(--w-ink);
+  font-family: Tahoma, "MS Sans Serif", Verdana, var(--font-noto), sans-serif;
+  font-size: 13px;
+  background-color: #efe6cc;
+  background-image:
+    radial-gradient(rgba(120, 95, 40, 0.07) 1px, transparent 1px),
+    radial-gradient(rgba(120, 95, 40, 0.05) 1px, transparent 1px);
+  background-size: 6px 6px, 11px 11px;
+  background-position: 0 0, 3px 5px;
+}
+.lab .win {
+  background: var(--w-face);
+  border: 2px solid;
+  border-color: var(--w-light) var(--w-dark) var(--w-dark) var(--w-light);
+  box-shadow: inset -1px -1px var(--w-shadow), inset 1px 1px #dfdfdf, 3px 3px 0 rgba(0, 0, 0, 0.18);
+}
+.lab .title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--w-title-a), var(--w-title-b));
+}
+.lab .title .x {
+  margin-left: auto;
+  width: 16px;
+  height: 14px;
+  font-size: 10px;
+  line-height: 10px;
+  text-align: center;
+  color: #000;
+  background: var(--w-face);
+  border: 1px solid;
+  border-color: var(--w-light) var(--w-dark) var(--w-dark) var(--w-light);
+}
+.lab .body { padding: 8px; }
+.lab .btn {
+  min-height: 26px;
+  padding: 2px 12px;
+  color: var(--w-ink);
+  background: var(--w-face);
+  border: 2px solid;
+  border-color: var(--w-light) var(--w-dark) var(--w-dark) var(--w-light);
+  box-shadow: inset -1px -1px var(--w-shadow);
+  cursor: pointer;
+}
+.lab .btn:active:not(:disabled) {
+  border-color: var(--w-dark) var(--w-light) var(--w-light) var(--w-dark);
+  box-shadow: inset 1px 1px var(--w-shadow);
+}
+.lab .btn:disabled { color: var(--w-shadow); cursor: default; }
+.lab .btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.lab .btn.primary { font-weight: 700; }
+.lab .field,
+.lab textarea.field,
+.lab select.field {
+  width: 100%;
+  padding: 3px 4px;
+  color: var(--w-ink);
+  background: #fff;
+  border: 2px solid;
+  border-color: var(--w-shadow) var(--w-light) var(--w-light) var(--w-shadow);
+  box-shadow: inset 1px 1px var(--w-dark);
+  font: inherit;
+}
+.lab .sunken {
+  background: #fff;
+  border: 2px solid;
+  border-color: var(--w-shadow) var(--w-light) var(--w-light) var(--w-shadow);
+  box-shadow: inset 1px 1px var(--w-dark);
+}
+.lab .tabs { display: flex; gap: 2px; padding-left: 4px; }
+.lab .tab {
+  padding: 3px 10px;
+  background: var(--w-face);
+  border: 2px solid;
+  border-bottom: none;
+  border-color: var(--w-light) var(--w-dark) var(--w-dark) var(--w-light);
+  cursor: pointer;
+  position: relative;
+  top: 2px;
+}
+.lab .tab[aria-selected="true"] { top: 0; padding-bottom: 5px; font-weight: 700; z-index: 1; }
+.lab .group {
+  border: 2px groove #fff;
+  padding: 10px 8px 8px;
+  position: relative;
+  margin-top: 8px;
+}
+.lab .group > .legend {
+  position: absolute;
+  top: -9px;
+  left: 8px;
+  padding: 0 4px;
+  background: var(--w-face);
+}
+.lab .mono { font-family: var(--font-geist-mono), Consolas, monospace; font-size: 12px; }
+.lab table.grid { width: 100%; border-collapse: collapse; }
+.lab table.grid th,
+.lab table.grid td { border: 1px solid #b5b1a8; padding: 2px 5px; text-align: left; vertical-align: top; }
+.lab table.grid th { background: #e4e0d8; }
+.lab .pass { background: #d8f0c8; }
+.lab .fail { background: #f6c9c4; }
+.lab .err { background: #fff0f0; color: #8b0000; border: 1px solid #8b0000; padding: 4px 6px; }
+.lab .status-led { display: inline-block; width: 9px; height: 9px; border: 1px solid #000; border-radius: 50%; }
+.lab label.lbl { display: block; margin: 6px 0 2px; }
+/* Result card preview keeps the judge theme inside a white "paper" well. */
+.lab .preview { font-size: 16px; font-family: var(--font-noto), var(--font-noto-deva), sans-serif; }

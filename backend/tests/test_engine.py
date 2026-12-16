@@ -265,3 +265,25 @@ def test_engine_under_50ms(sample):
     r = analyze(inp)
     assert (time.perf_counter() - t0) * 1000 < 50
     assert r.engine_ms < 50
+
+
+# ---------------------------------------------------------------- fresh set (written after the rules)
+FRESH = DATA.parent / "fresh_messages.jsonl"
+
+
+def test_fresh_set(capsys):
+    """Messages written after the rules, to catch over-fitting. Legit must always be low_risk."""
+    rows = [json.loads(line) for line in FRESH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    correct, legit_wrong, misses = 0, [], []
+    for m in rows:
+        r = text(m["text"], m.get("sender"))
+        ok = r.verdict == ("scam" if m["label"] == "scam" else "low_risk")
+        if ok and m["label"] == "scam" and m["scam_type"]:
+            ok = r.scam_type["id"] == m["scam_type"]
+        correct += ok
+        if not ok:
+            (legit_wrong if m["label"] == "legit" else misses).append(f'{m["id"]}:{r.verdict}/{r.score}')
+    with capsys.disabled():
+        print(f"\n[fresh set] {correct}/{len(rows)} · misses {misses}")
+    assert legit_wrong == []
+    assert correct / len(rows) >= 0.9

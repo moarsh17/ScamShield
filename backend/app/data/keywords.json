@@ -8,9 +8,9 @@
   },
 
   "threat_block": {
-    "en": ["blocked", "will be blocked", "suspended", "will be suspended", "deactivated", "disconnected", "disconnection", "will be disconnected", "cut off", "will be cut", "frozen", "will be closed", "terminated", "legal action", "arrest warrant"],
-    "hi": ["बंद हो जाएगा", "बंद हो जायेगा", "बंद हो जाएगी", "बंद कर दिया जाएगा", "ब्लॉक हो जाएगा", "काट दी जाएगी", "कट जाएगी", "कट जाएगा", "निलंबित"],
-    "hinglish": ["band ho jayega", "band ho jaega", "band ho jayegi", "band ho jaegi", "block ho jayega", "block kar diya jayega", "kat jayega", "kat jayegi", "cut ho jayega", "cut ho jayegi"]
+    "en": ["blocked", "will be blocked", "suspended", "will be suspended", "deactivated", "disconnected", "disconnection", "will be disconnected", "cut off", "will be cut", "frozen", "will be closed", "terminated", "legal action", "arrest warrant", "will stop", "will be stopped", "will be deactivated"],
+    "hi": ["बंद हो जाएगा", "बंद हो जायेगा", "बंद हो जाएगी", "बंद कर दिया जाएगा", "ब्लॉक हो जाएगा", "काट दी जाएगी", "कट जाएगी", "कट जाएगा", "निलंबित", "काट दिया जाएगा", "काट दिया जायेगा", "काट दी जायेगी", "कट जायेगा", "कट जायेगी", "बंद कर दी जाएगी", "रोक दी जाएगी", "रुक जाएगी", "रुक जाएगा"],
+    "hinglish": ["band ho jayega", "band ho jaega", "band ho jayegi", "band ho jaegi", "block ho jayega", "block kar diya jayega", "kat jayega", "kat jayegi", "cut ho jayega", "cut ho jayegi", "kaat diya jayega", "kaat di jayegi", "ruk jayegi", "ruk jayega", "band kar di jayegi"]
   },
 
   "electricity_context": {
@@ -61,16 +61,34 @@
 
   "org_claim": {
     "_comment": "Words that show the message claims to come from an organisation (used with a mobile-number sender or a collect request). Brand names of banks, government and utilities are added from brand_words.json.",
-    "en": ["bank", "dear customer", "dear user", "dear valued customer", "dear consumer", "customer care", "customer support", "helpline", "help desk", "helpdesk", "executive", "officer", "department", "government", "govt", "electricity", "board", "kyc", "income tax", "courier", "official"],
-    "hi": ["बैंक", "बिजली", "विभाग", "सरकार", "प्रिय ग्राहक", "ग्राहक सेवा", "अधिकारी"],
+    "en": ["bank", "dear customer", "dear user", "dear valued customer", "dear consumer", "customer care", "customer support", "helpline", "help desk", "helpdesk", "executive", "officer", "department", "government", "govt", "electricity", "board", "kyc", "income tax", "courier", "official", "pension", "pensioner", "life certificate", "jeevan pramaan", "jeevan praman", "epfo", "pf office", "provident fund"],
+    "hi": ["बैंक", "बिजली", "विभाग", "सरकार", "प्रिय ग्राहक", "ग्राहक सेवा", "अधिकारी", "पेंशन", "जीवन प्रमाण"],
     "hinglish": ["bijli"]
   },
 
   "collect_org_words": {
     "_comment": "Words inside a collect request's UPI ID or note that mean 'an organisation is asking'.",
-    "en": ["bank", "kyc", "refund", "cashback", "reward", "govt", "government", "tax", "customs", "electricity", "bill", "support", "care", "helpdesk", "official", "verify", "verification", "update"],
+    "en": ["bank", "kyc", "refund", "cashback", "reward", "govt", "government", "tax", "customs", "electricity", "bill", "support", "care", "helpdesk", "official", "verify", "verification", "update", "pension", "epfo", "certificate"],
     "hi": ["बैंक", "रिफंड", "सरकार"],
     "hinglish": ["bijli"]
+  },
+
+  "approve_request": {
+    "_comment": "A message telling you to approve/accept a UPI request. Approving always sends your money out. A negation in the 2 words before ('never approve') makes it a warning.",
+    "en": [
+      "re:(approve|accept|authori[sz]e)\\W+(\\w+\\W+){0,5}?(request|collect|mandate|autopay)\\b",
+      "re:(collect|payment|upi|money)\\s+request\\W+(\\w+\\W+){0,6}?(approve|accept|authori[sz]e)\\b"
+    ],
+    "hi": ["re:(रिक्वेस्ट|अनुरोध).{0,30}(अप्रूव|स्वीकार)", "re:(अप्रूव|स्वीकार)\\s*कर"],
+    "hinglish": ["re:\\b(approve|accept)\\s+(karo|kar\\s+do|kariye|kijiye|karein|karen|kar\\s+dijiye)\\b"]
+  },
+
+  "job_offer": {
+    "_comment": "Too-good job / task offers. Weak alone; with a fee request (advance_fee) it reaches scam.",
+    "en": ["part time job", "part-time job", "work from home", "earn daily", "daily income", "daily earning", "like youtube videos", "like videos", "rate products", "task based", "simple tasks", "telegram task",
+           "re:earn\\s+(rs\\.?\\s*|₹\\s*|inr\\s*)?\\d[\\d,]*\\s*(per\\s+day|a\\s+day|/\\s*day|daily|per\\s+hour)"],
+    "hi": ["पार्ट टाइम जॉब", "घर बैठे कमाएं", "घर बैठे कमाई", "रोज़ कमाएं", "रोज कमाएं"],
+    "hinglish": ["ghar baithe kamao", "ghar baithe kamaye", "roz kamao", "part time kaam"]
   },
 
   "otp_pin_request": {
@@ -122,6 +140,13 @@
     "en": ["by mistake", "mistakenly", "wrongly", "wrong number", "wrong account", "send back", "send it back", "return the money", "return it", "please return", "kindly return", "refund it back", "return my money"],
     "hi": ["गलती से", "वापस"],
     "hinglish": ["galti se", "galati se", "wapas", "vapas"]
+  },
+
+  "mistake_words": {
+    "_comment": "Says the money was sent BY MISTAKE. mistaken_credit_return needs one of these, so 'I sent you 500, return it tomorrow' between friends does not fire.",
+    "en": ["by mistake", "mistakenly", "wrongly", "wrong number", "wrong account", "accidentally", "by error", "in error"],
+    "hi": ["गलती से", "भूल से"],
+    "hinglish": ["galti se", "galati se", "galti mein", "bhool se"]
   },
 
   "credit_alert": {

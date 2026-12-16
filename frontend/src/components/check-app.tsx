@@ -1,0 +1,615 @@
+"use client";
+
+import {
+  Camera,
+  ImagePlus,
+  Link2,
+  Loader2,
+  MessageSquareText,
+  QrCode,
+  RotateCcw,
+  ScanText,
+  ShieldQuestion,
+  X,
+} from "lucide-react";
+import { startTransition, useEffect, useRef, useState, ViewTransition } from "react";
+import { ReportDialog } from "@/components/report-dialog";
+import type { ReportPrefill } from "@/components/report-form";
+import { ResultCard, VERDICT_STYLE } from "@/components/result-card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { usePreScore, useServerState, WakeBanner } from "@/components/wake-status";
+import type { Channel, CheckBody, CheckResult, Sample, Verdict } from "@/lib/api";
+import { ApiError, api, fetchSampleImage } from "@/lib/api";
+import { detectInput } from "@/lib/detect";
+import { useT } from "@/lib/prefs";
+import type { StringKey } from "@/lib/strings";
+import { cn } from "@/lib/utils";
+
+type Photo = { id: number; file: Blob; name: string; kind: "qr" | "screenshot" | null; url: string };
+/** One checked item. Items checked together share a batch id. */
+type Done = { id: string; batch: number; summary: string; r: CheckResult; channel: Channel };
+
+const CHANNELS: Channel[] = ["sms", "whatsapp", "call", "other"];
+const MAX_PHOTOS = 6;
+const VERDICT_RANK: Record<Verdict, number> = { scam: 3, suspicious: 2, not_sure: 1, low_risk: 0 };
+
+let photoSeq = 0;
+let batchSeq = 0;
+
+/** Riskiest first: verdict, then score. */
+function byRisk(a: Done, b: Done) {
+  return VERDICT_RANK[b.r.verdict] - VERDICT_RANK[a.r.verdict] || b.r.score - a.r.score;
+}
+
+export function CheckApp() {
+  const t = useT();
+  const server = useServerState();
+
+  const [text, setText] = useState("");
+  const [sender, setSender] = useState("");
+  const [channel, setChannel] = useState<Channel | "">("");
+  const [showDetails, setShowDetails] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [collect, setCollect] = useState(false);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [dragging, setDragging] = useState(false);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<"input" | "result">("input");
+  const [history, setHistory] = useState<Done[]>([]);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [batchErrors, setBatchErrors] = useState<Record<number, string[]>>({});
+  const [reportOpen, setReportOpen] = useState(false);
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const urlsRef = useRef<string[]>([]);
+
+  const detected = detectInput(text);
+  const preScore = usePreScore(text); // null until the pre-score is designed
+  const current = history.find((h) => h.id === currentId) ?? null;
+  const batch = current ? history.filter((h) => h.batch === current.batch).sort(byRisk) : [];
+  const hasQrPhoto = photos.some((p) => p.kind === "qr");
+
+  useEffect(() => {
+    // CSS fallback for browsers without the View Transitions API.
+    if (typeof document.startViewTransition !== "function") document.documentElement.classList.add("no-vt");
+    const urls = urlsRef.current;
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+
+  useEffect(() => {
+    if (server === "ready") api.samples().then(setSamples).catch(() => {});
+  }, [server]);
+
+  function addPhotos(files: { file: Blob; name: string; kind?: Photo["kind"] }[]) {
+    if (!files.length) return;
+    setError(null);
+    setPhotos((cur) => {
+      const room = MAX_PHOTOS - cur.length;
+      if (files.length > room) setError(t("too_many_photos", { n: MAX_PHOTOS }));
+      const add = files.slice(0, Math.max(0, room)).map((f) => {
+        const url = URL.createObjectURL(f.file);
+        urlsRef.current.push(url);
+        return { id: ++photoSeq, file: f.file, name: f.name, kind: f.kind ?? null, url };
+      });
+      return [...cur, ...add];
+    });
+  }
+
+  function addFileList(list: FileList | File[] | null | undefined) {
+    const files = Array.from(list ?? []).filter((f) => f.type.startsWith("image/"));
+    addPhotos(files.map((f) => ({ file: f, name: f.name || "pasted.png" })));
+  }
+
+  function removePhoto(id: number) {
+    setPhotos((cur) => cur.filter((p) => p.id !== id));
+  }
+
+  function setPhotoKind(id: number, kind: Photo["kind"]) {
+    setPhotos((cur) => cur.map((p) => (p.id === id ? { ...p, kind } : p)));
+  }
+
+  function shortText(s: string) {
+    s = s.trim();
+    return s.length > 160 ? s.slice(0, 157) + "…" : s;
+  }
+
+  /** Build one call per thing the user gave us: the typed text (if any) and every photo. */
+  function buildCalls(): { summary: string; channel: Channel; run: () => Promise<CheckResult> }[] | null {
+    const calls: { summary: string; channel: Channel; run: () => Promise<CheckResult> }[] = [];
+    const ch = (channel || "other") as Channel;
+    const typed = text.trim();
+    // With a QR photo, the typed text is the message that came with it (the QR debit-vs-credit check).
+    const qrContext = hasQrPhoto && detected.kind === "text" ? typed : "";
+
+    if (detected.kind === "upi") {
+      const body: CheckBody = {
+        kind: "upi",
+        upi_id: detected.upi_id,
+        request_type: collect ? "collect" : "pay",
+        ...(amount !== "" ? { amount: Number(amount) } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      };
+      calls.push({ summary: shortText(typed), channel: collect ? "collect" : ch, run: () => api.check(body) });
+    } else if (detected.kind === "qr_text") {
+      const body: CheckBody = { kind: "qr_text", qr_text: detected.qr_text, ...(detected.context_text ? { context_text: detected.context_text } : {}) };
+      calls.push({ summary: shortText(typed), channel: "qr", run: () => api.check(body) });
+    } else if (detected.kind === "text") {
+      const body: CheckBody = {
+        kind: "text",
+        text: detected.text,
+        ...(sender.trim() ? { sender: sender.trim() } : {}),
+        ...(channel ? { channel } : {}),
+      };
+      calls.push({ summary: `${t("text_item")}: ${shortText(typed)}`, channel: ch, run: () => api.check(body) });
+    }
+
+    photos.forEach((p, i) => {
+      const kind = p.kind!;
+      const label = `📷 ${t("photo_n_of", { i: i + 1 })} · ${kind === "qr" ? t("photo_qr") : t("photo_screenshot")}`;
+      calls.push({
+        summary: kind === "qr" && qrContext ? `${label} · “${shortText(qrContext).slice(0, 60)}”` : label,
+        channel: kind === "qr" ? "qr" : ch,
+        run: () =>
+          api.checkImage({
+            file: p.file,
+            filename: p.name,
+            kind,
+            context_text: kind === "qr" ? qrContext || undefined : undefined,
+            sender: kind === "screenshot" ? sender.trim() || undefined : undefined,
+          }),
+      });
+    });
+    return calls;
+  }
+
+  async function submit() {
+    setError(null);
+    if (photos.some((p) => !p.kind)) {
+      setError(t("photo_what"));
+      return;
+    }
+    const calls = buildCalls();
+    if (!calls || !calls.length) {
+      setError(t("empty_input"));
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const results = await Promise.allSettled(calls.map((c) => c.run()));
+      const b = ++batchSeq;
+      const done: Done[] = [];
+      const failed: string[] = [];
+      results.forEach((res, i) => {
+        if (res.status === "fulfilled") done.push({ id: res.value.check_id, batch: b, summary: calls[i].summary, r: res.value, channel: calls[i].channel });
+        else failed.push(`${calls[i].summary}: ${res.reason instanceof ApiError ? res.reason.detail : t("error_generic")}`);
+      });
+      if (!done.length) {
+        setError(failed.join(" · "));
+        return;
+      }
+      done.sort(byRisk);
+      // A transition, so React's <ViewTransition> morphs the input into the result.
+      startTransition(() => {
+        setHistory((h) => [...done, ...h].slice(0, 30));
+        setBatchErrors((m) => ({ ...m, [b]: failed }));
+        setCurrentId(done[0].id);
+        setView("result");
+      });
+      window.scrollTo({ top: 0 });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function backToInput(opts: { clear?: boolean; keepPhotos?: boolean; fill?: string; pickFile?: boolean } = {}) {
+    startTransition(() => {
+      setView("input");
+      if (opts.clear) {
+        setText("");
+        setSender("");
+        setChannel("");
+        setAmount("");
+        setNote("");
+        setCollect(false);
+        setShowDetails(false);
+      }
+      if (!opts.keepPhotos) setPhotos([]);
+      if (opts.fill !== undefined) setText(opts.fill);
+    });
+    setTimeout(() => (opts.pickFile ? fileRef.current?.click() : textRef.current?.focus()), 80);
+  }
+
+  async function loadSample(s: Sample) {
+    setError(null);
+    const p = s.payload as Record<string, string | number | undefined>;
+    setPhotos([]);
+    setSender(String(p.sender ?? ""));
+    setChannel((p.channel as Channel) ?? "");
+    setShowDetails(!!p.sender);
+    if (s.kind === "text") setText(String(p.text ?? ""));
+    else if (s.kind === "upi") {
+      setText(String(p.upi_id ?? ""));
+      setAmount(p.amount != null ? String(p.amount) : "");
+      setNote(String(p.note ?? ""));
+      setCollect(p.request_type === "collect");
+    } else if (s.image_url) {
+      setText(String(p.context_text ?? ""));
+      try {
+        const blob = await fetchSampleImage(s.image_url);
+        addPhotos([{ file: blob, name: s.image_url.split("/").pop() || "sample.png", kind: s.kind === "screenshot" ? "screenshot" : "qr" }]);
+      } catch (e) {
+        setError(e instanceof ApiError ? e.detail : t("error_generic"));
+      }
+    }
+  }
+
+  const reportPrefill: ReportPrefill | null = current
+    ? {
+        targets: current.r.targets.map((x) => ({ type: x.type, value: x.value })),
+        scam_type: current.r.scam_type.id,
+        flags: current.r.flags.map((f) => f.id),
+        channel: current.channel,
+      }
+    : null;
+
+  const hint =
+    detected.kind === "upi"
+      ? { icon: QrCode, key: "detected_upi" as StringKey }
+      : detected.kind === "qr_text"
+        ? { icon: Link2, key: "detected_qr" as StringKey }
+        : detected.kind === "text"
+          ? { icon: MessageSquareText, key: "detected_text" as StringKey }
+          : null;
+
+  // ---------------------------------------------------------------- result view
+  if (view === "result" && current) {
+    const failed = batchErrors[current.batch] ?? [];
+    return (
+      <div className="mx-auto max-w-6xl px-5 py-8">
+        <ViewTransition name="probe" share="morph" default="none">
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-card px-4 py-3">
+            <ShieldQuestion className="size-5 shrink-0 text-primary" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted-foreground">{t("you_checked")}</p>
+              <p className="break-words">{current.summary}</p>
+            </div>
+            <Button className="h-11 gap-2 px-4 text-base" onClick={() => backToInput({ clear: true })}>
+              <RotateCcw className="size-4" aria-hidden /> {t("check_another")}
+            </Button>
+          </div>
+        </ViewTransition>
+
+        {batch.length > 1 && (
+          <div className="mb-6 space-y-2">
+            <p className="text-sm text-muted-foreground">{t("batch_title", { n: batch.length })}</p>
+            <div className="flex flex-wrap gap-2" role="tablist">
+              {batch.map((h) => {
+                const V = VERDICT_STYLE[h.r.verdict];
+                const active = h.id === current.id;
+                return (
+                  <button
+                    key={h.id}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => startTransition(() => setCurrentId(h.id))}
+                    className={cn(
+                      "flex max-w-xs items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-sm",
+                      V.box,
+                      active ? "ring-3 ring-primary/40" : "opacity-80 hover:opacity-100",
+                    )}
+                  >
+                    <span className={cn("font-bold tabular-nums", V.text)}>{h.r.verdict === "not_sure" ? "?" : h.r.score}</span>
+                    <span className="truncate">{h.summary}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {failed.length > 0 && (
+              <p className="text-sm text-v-scam-fg">{t("batch_failed", { n: failed.length, d: failed.join(" · ") })}</p>
+            )}
+          </div>
+        )}
+
+        <ViewTransition key={current.id} enter="result-enter" default="none">
+          <div className="vt-fallback">
+            <ResultCard
+              r={current.r}
+              actions={{
+                onReport: () => setReportOpen(true),
+                onAnother: () => backToInput({ clear: true }),
+                onRetake: current.r.flags.some((f) => f.id === "qr_unreadable" || f.id === "ocr_failed")
+                  ? () => backToInput({ pickFile: true })
+                  : undefined,
+                onPasteInstead:
+                  current.r.verdict === "not_sure" ? () => backToInput({ fill: current.r.extracted.ocr_text ?? text }) : undefined,
+              }}
+            />
+          </div>
+        </ViewTransition>
+
+        {history.some((h) => h.batch !== current.batch) && (
+          <section className="mt-10">
+            <h2 className="mb-3 font-semibold">{t("earlier_checks")}</h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {history
+                .filter((h) => h.batch !== current.batch)
+                .map((h) => {
+                  const V = VERDICT_STYLE[h.r.verdict];
+                  return (
+                    <li key={h.id}>
+                      <button
+                        className={cn("flex w-full items-center gap-3 rounded-xl border p-3 text-left", V.box)}
+                        onClick={() => startTransition(() => setCurrentId(h.id))}
+                      >
+                        <span className={cn("text-lg font-bold tabular-nums", V.text)}>{h.r.verdict === "not_sure" ? "?" : h.r.score}</span>
+                        <span className="min-w-0 flex-1 truncate">{h.summary}</span>
+                        <span className={cn("text-sm font-semibold", V.text)}>{t(`verdict_${h.r.verdict}` as StringKey)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          </section>
+        )}
+
+        <ReportDialog open={reportOpen} onOpenChange={setReportOpen} prefill={reportPrefill} />
+      </div>
+    );
+  }
+
+  // ---------------------------------------------------------------- hero / input view
+  const showSenderFields = showDetails && detected.kind !== "upi" && detected.kind !== "qr_text";
+
+  return (
+    <div className="mx-auto max-w-3xl px-5 pt-12 pb-16">
+      <div className="anim-first-load space-y-6">
+        <div className="space-y-3 text-center">
+          <h1 className="text-[2.1rem] font-bold leading-tight tracking-tight sm:text-5xl">{t("hero_title")}</h1>
+          <p className="text-lg text-muted-foreground">{t("hero_sub")}</p>
+        </div>
+
+        <WakeBanner state={server} />
+
+        <ViewTransition name="probe" share="morph" default="none">
+          <form
+            className={cn(
+              "rounded-3xl border bg-card p-4 shadow-[0_10px_40px_-12px_rgba(15,118,110,0.25)] sm:p-5",
+              dragging && "border-primary ring-3 ring-primary/30",
+            )}
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes("Files")) {
+                e.preventDefault();
+                setDragging(true);
+              }
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              addFileList(e.dataTransfer.files);
+            }}
+          >
+            <textarea
+              ref={textRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onPaste={(e) => {
+                const imgs = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+                if (imgs.length) {
+                  e.preventDefault();
+                  addFileList(imgs);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
+              }}
+              placeholder={hasQrPhoto ? t("photo_context") : t("input_placeholder")}
+              aria-label={t("input_placeholder")}
+              rows={photos.length ? 3 : 5}
+              maxLength={5000}
+              className="w-full resize-none bg-transparent p-2 text-lg leading-relaxed outline-none placeholder:text-muted-foreground/80"
+            />
+            {hint && (
+              <p className="flex items-center gap-1.5 px-2 pb-2 text-sm text-primary">
+                <hint.icon className="size-4" aria-hidden /> {t(hint.key)}
+                {preScore && (
+                  <span className="ml-2 rounded bg-secondary px-1.5 text-xs">
+                    {t("prescore_label")} · {preScore.score}
+                  </span>
+                )}
+              </p>
+            )}
+
+            {detected.kind === "upi" && (
+              <div className="mb-3 grid gap-3 rounded-xl bg-muted/60 p-3 sm:grid-cols-2">
+                <label className="space-y-1 text-sm">
+                  <span className="text-muted-foreground">{t("upi_amount")}</span>
+                  <Input type="number" min={0} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 bg-background text-base" />
+                </label>
+                <label className="space-y-1 text-sm">
+                  <span className="text-muted-foreground">{t("upi_note")}</span>
+                  <Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className="h-11 bg-background text-base" />
+                </label>
+                <label className="flex items-center gap-2 text-[0.95rem] sm:col-span-2">
+                  <input type="checkbox" checked={collect} onChange={(e) => setCollect(e.target.checked)} className="size-5 accent-primary" />
+                  {t("upi_collect")}
+                </label>
+              </div>
+            )}
+
+            {photos.length > 0 && (
+              <div className="mb-3 space-y-2">
+                {photos.length > 1 && <p className="px-1 text-sm text-muted-foreground">{t("photos_n", { n: photos.length })}</p>}
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {photos.map((p, i) => (
+                    <li key={p.id} className="flex gap-3 rounded-xl border bg-background/60 p-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.url} alt={t("photo_n_of", { i: i + 1 })} className="size-20 shrink-0 rounded-lg border bg-muted object-contain" />
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-medium">
+                            {t("photo_n_of", { i: i + 1 })} · <span className="text-muted-foreground">{t("photo_what")}</span>
+                          </p>
+                          <button
+                            type="button"
+                            aria-label={t("photo_remove")}
+                            onClick={() => removePhoto(p.id)}
+                            className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                          >
+                            <X className="size-4" />
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("photo_what")}>
+                          {(["qr", "screenshot"] as const).map((k) => (
+                            <button
+                              key={k}
+                              type="button"
+                              role="radio"
+                              aria-checked={p.kind === k}
+                              onClick={() => setPhotoKind(p.id, k)}
+                              className={cn(
+                                "flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium",
+                                p.kind === k ? "border-primary bg-secondary text-secondary-foreground ring-2 ring-primary/30" : "hover:bg-muted",
+                                !p.kind && "border-v-warn-arc/60",
+                              )}
+                            >
+                              {k === "qr" ? <QrCode className="size-4" aria-hidden /> : <ScanText className="size-4" aria-hidden />}
+                              {k === "qr" ? t("photo_qr") : t("photo_screenshot")}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {showSenderFields && (
+              <div className="mb-3 grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1 text-sm">
+                  <span className="text-muted-foreground">{t("who_sent")}</span>
+                  <Input value={sender} maxLength={64} placeholder={t("who_sent_hint")} onChange={(e) => setSender(e.target.value)} className="h-11 text-base" />
+                </label>
+                <label className="space-y-1 text-sm">
+                  <span className="text-muted-foreground">{t("channel")}</span>
+                  <select
+                    value={channel}
+                    onChange={(e) => setChannel(e.target.value as Channel)}
+                    className="h-11 w-full rounded-lg border bg-background px-2 text-base"
+                  >
+                    <option value="">—</option>
+                    {CHANNELS.map((c) => (
+                      <option key={c} value={c}>
+                        {t(`ch_${c}` as StringKey)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  addFileList(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              <input
+                ref={camRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  addFileList(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 gap-2 px-3 text-[0.95rem]"
+                disabled={photos.length >= MAX_PHOTOS}
+                onClick={() => fileRef.current?.click()}
+              >
+                <ImagePlus className="size-5" aria-hidden /> {photos.length ? t("add_more_photos") : t("add_photo")}
+              </Button>
+              <Button type="button" variant="outline" className="h-11 gap-2 px-3 text-[0.95rem] sm:hidden" onClick={() => camRef.current?.click()}>
+                <Camera className="size-5" aria-hidden /> {t("take_photo")}
+              </Button>
+              {detected.kind !== "upi" && detected.kind !== "qr_text" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 px-3 text-[0.95rem]"
+                  onClick={() => setShowDetails((s) => !s)}
+                  aria-expanded={showDetails}
+                >
+                  {t("more_details")}
+                </Button>
+              )}
+              <Button type="submit" disabled={busy} className="ml-auto h-12 min-w-36 gap-2 rounded-xl px-6 text-lg font-semibold">
+                {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
+                {busy ? t("checking") : t("check_btn")}
+              </Button>
+            </div>
+            {busy && photos.some((p) => p.kind === "screenshot") && <p className="mt-2 text-sm text-muted-foreground">{t("reading_image")}</p>}
+          </form>
+        </ViewTransition>
+
+        {error && (
+          <p className="rounded-xl bg-v-scam-bg px-4 py-3 text-v-scam-fg" role="alert">
+            {error}
+          </p>
+        )}
+
+        {samples.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-sm text-muted-foreground">{t("try_example")}</span>
+            {samples.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => loadSample(s)}
+                title={s.description}
+                className="rounded-full border bg-card px-3 py-1.5 text-sm hover:border-primary hover:text-primary"
+              >
+                {s.title}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <p className="text-center text-sm text-muted-foreground">{t("privacy_line")}</p>
+        {current && (
+          <p className="text-center">
+            <button className="text-primary underline underline-offset-2" onClick={() => startTransition(() => setView("result"))}>
+              {t("back_to_result")}
+            </button>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
