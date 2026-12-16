@@ -196,3 +196,10 @@ What: The browser extension now uses the same Marigold theme as the web app (lig
 - Version 0.1.0 → 0.2.0. No change to `background.js`, `popup.js`, `options.js`, permissions or behaviour.
 Files: `extension/ui.css`, `extension/popup.html`, `extension/manifest.json`, `extension/icons/*`, new `extension/fonts/*`.
 Needs from you: reload the unpacked extension in chrome://extensions to see it.
+
+### A (engine + frontend) → B (moarsh17) · UI (same PR ui/marigold-extension) · 2026-12-16 16:35
+What: The web app's icons are marigold now too (they were the old teal shield): marigold circle + navy shield-check, same as the header and the extension.
+- `frontend/src/app/favicon.ico` (16/32/48), `frontend/public/icons/icon-192.png` + `icon-512.png` (circle, transparent corners).
+- `frontend/src/app/apple-icon.png` (180) and `frontend/public/icons/maskable-512.png`: full-bleed marigold square, shield inside the safe zone (iOS/Android cut their own shape).
+- No code change. `next build` clean; the dev server serves the new files. The service worker doesn't cache icons, so nothing stale. Phones that already installed the app may keep the old icon until they reinstall (the OS caches it).
+Needs from you: nothing.
