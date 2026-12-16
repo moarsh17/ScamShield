@@ -11,7 +11,7 @@ export const STRINGS = {
   lang_switch: { en: "हिंदी में देखें", hi: "View in English" },
 
   // hero
-  hero_title: { en: "Something feel off? Check it first.", hi: "कुछ गड़बड़ लग रहा है? पहले जाँच लें।" },
+  hero_title: { en: "Something feels off? Check it first.", hi: "कुछ गड़बड़ लग रहा है? पहले जाँच लें।" },
   hero_sub: {
     en: "Messages, QR codes, screenshots, UPI IDs and payment requests. Know the risk in seconds, before you pay, scan or share a PIN.",
     hi: "मैसेज, QR कोड, स्क्रीनशॉट, UPI ID और पेमेंट रिक्वेस्ट। पैसे देने, स्कैन करने या PIN डालने से पहले, सेकंडों में खतरा जानें।",
