@@ -225,6 +225,15 @@ def r_kyc_request(c: Ctx) -> Flag | None:
     return c.flag("kyc_request", ev) if ev else None
 
 
+def r_kyc_with_link(c: Ctx) -> Flag | None:
+    """KYC request + a risky link (short link, raw IP, .apk, brand look-alike) together. An official
+    bank domain is not a risky link, so a real "complete KYC at onlinesbi.sbi" notice doesn't fire."""
+    if not c.evidence("kyc_request"):
+        return None
+    link = r_suspicious_link(c)
+    return c.flag("kyc_with_link", link.evidence) if link else None
+
+
 def r_receive_by_scan(c: Ctx) -> Flag | None:
     # Bank warnings say "never approve a request to receive money": skip negated matches.
     ev = _request_not_warning(c, "receive_by_scan", c.segments)
@@ -605,6 +614,7 @@ RULES: list[Callable[[Ctx], Flag | None]] = [
     r_header_bank_mismatch,
     r_suspicious_link,
     r_kyc_request,
+    r_kyc_with_link,
     r_prize_words,
     r_advance_fee,
     r_job_offer,

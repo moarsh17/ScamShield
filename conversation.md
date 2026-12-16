@@ -159,3 +159,11 @@ More fixes on `fix/arsh-startup-cors-share`:
 3. **Mobile layout (checked at 320 and 375 px; no page scrolls sideways now):** header wraps to two rows on phones (logo + Hindi/theme buttons, then the 3 links full width), one row from `sm` up as before; multi-photo result tabs capped at screen width; Live reports "Top scam types" grid no longer overflows (`grid-cols-1` + narrower label column on phones).
 Files: `backend/app/data/rules.json`, `backend/app/data/templates.json`, `backend/app/engine/rules.py`, `backend/app/config.py`, `backend/.env.example`, `backend/tests/test_engine.py`, `docs/contract.md`, `frontend/src/components/site-header.tsx`, `frontend/src/components/check-app.tsx`, `frontend/src/app/(main)/live/page.tsx`.
 No new env vars.
+
+### A (engine) → B · ENGINE (PR into main) · 2026-12-16
+Fake-KYC SMS were under-scored (the classic "Your KYC expires today, update at bit.ly/…" = 68 suspicious; Hindi "आपका KYC आज खत्म… 👉 bit.ly/…" = 58).
+1. New flag **`kyc_with_link`** (weight 0.4, high, fake_kyc): a KYC request + a risky link (short link, raw IP, .apk, brand look-alike). An official bank domain isn't risky, so "complete your KYC at onlinesbi.sbi" stays low risk (35). Those messages now score 75–81 = scam.
+2. **Hindi/Hinglish urgency** words added: आज खत्म / आज ख़त्म / आज समाप्त / आज बंद / आखिरी तारीख / अंतिम तिथि / आखिरी मौका / "N घंटे में", aaj khatam / aaj expire / aaj band / last date aaj.
+Tests: +3 (108 pass); labelled test set still 30/30. Contract flag list updated. New Hindi template string needs a Hindi check.
+Files: `backend/app/data/{keywords,rules,templates}.json`, `backend/app/engine/rules.py`, `backend/tests/test_engine.py`, `docs/contract.md`.
+Needs from you: nothing; redeploy picks it up.

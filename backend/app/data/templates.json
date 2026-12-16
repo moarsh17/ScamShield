@@ -97,6 +97,7 @@
   "flags": {
     "urgency":                  { "en": "It rushes you to act fast. Scammers create panic so you don't stop to think.", "hi": "यह आपको जल्दी करने को कहता है। ठग घबराहट पैदा करते हैं ताकि आप सोचें नहीं।" },
     "threat_block":             { "en": "It threatens to block or cut your service. Real companies don't threaten like this.", "hi": "यह सेवा बंद करने की धमकी देता है। असली कंपनियां ऐसे धमकी नहीं देतीं।" },
+    "kyc_with_link":            { "en": "It asks you to update KYC through a risky link. This is the most common fake-KYC message.", "hi": "यह एक खतरनाक लिंक से KYC अपडेट करने को कहता है। नकली KYC मैसेज ऐसे ही होते हैं।" },
     "kyc_request":              { "en": "It asks you to update KYC. Banks never ask for KYC through SMS links or UPI.", "hi": "यह KYC अपडेट करने को कहता है। बैंक कभी SMS लिंक या UPI से KYC नहीं मांगते।" },
     "receive_by_scan":          { "en": "It asks you to scan, approve or enter your PIN to get money. You never need a PIN to receive money.", "hi": "यह पैसे पाने के लिए स्कैन, अप्रूव या PIN डालने को कहता है। पैसे पाने के लिए कभी PIN नहीं चाहिए।" },
     "qr_debit_claims_credit":   { "en": "This QR takes {amount_en} from you. Scanning a QR never gives you money.", "hi": "यह QR आपसे {amount_hi} लेगा। QR स्कैन करने से कभी पैसे नहीं मिलते।" },
