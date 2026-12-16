@@ -1,0 +1,6 @@
+{
+  "_comment": "URL shortener hosts (a short link hides the real destination) and top-level domains we accept for links written without http(s)://.",
+  "source": "Public URL-shortener services",
+  "shorteners": ["bit.ly", "tinyurl.com", "goo.gl", "t.co", "cutt.ly", "rb.gy", "is.gd", "shorturl.at", "tiny.cc", "ow.ly", "s.id", "rebrand.ly", "t.ly", "v.gd", "bitly.com", "short.gy", "urlz.fr", "shorte.st"],
+  "bare_tlds": ["com", "in", "ly", "co", "net", "org", "info", "xyz", "top", "io", "me", "link", "site", "online", "app", "gl", "gd", "at", "cc", "sbi", "club", "live", "shop", "vip", "biz", "store", "click", "icu", "buzz", "tk", "ml", "ga", "cf", "gq", "fr", "gy", "id"]
+}

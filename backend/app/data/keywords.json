@@ -1,0 +1,133 @@
+{
+  "_comment": "Keyword lists per rule. Plain entries match whole words/phrases in normalised lower-case text (spaced letters collapsed, zero-width chars removed, look-alike digits mapped). Entries starting with 're:' are Python regexes on the same text. en / hi (Devanagari) / hinglish are merged.",
+
+  "urgency": {
+    "en": ["tonight", "today", "immediately", "urgent", "urgently", "last chance", "last date", "expires today", "expire today", "right now", "asap", "before midnight", "act now", "re:within\\s*\\d+\\s*(hours?|hrs?|minutes?|mins?)", "re:in\\s+(the\\s+)?next\\s+\\d+\\s*(hours?|hrs?|minutes?|mins?)"],
+    "hi": ["आज रात", "तुरंत", "तुरन्त", "अभी", "जल्दी", "आज ही"],
+    "hinglish": ["aaj raat", "turant", "abhi", "jaldi", "aaj hi"]
+  },
+
+  "threat_block": {
+    "en": ["blocked", "will be blocked", "suspended", "will be suspended", "deactivated", "disconnected", "disconnection", "will be disconnected", "cut off", "will be cut", "frozen", "will be closed", "terminated", "legal action", "arrest warrant"],
+    "hi": ["बंद हो जाएगा", "बंद हो जायेगा", "बंद हो जाएगी", "बंद कर दिया जाएगा", "ब्लॉक हो जाएगा", "काट दी जाएगी", "कट जाएगी", "कट जाएगा", "निलंबित"],
+    "hinglish": ["band ho jayega", "band ho jaega", "band ho jayegi", "band ho jaegi", "block ho jayega", "block kar diya jayega", "kat jayega", "kat jayegi", "cut ho jayega", "cut ho jayegi"]
+  },
+
+  "electricity_context": {
+    "en": ["electricity", "electric", "power supply", "power cut", "light bill", "electricity bill", "meter", "bescom", "msedcl", "bses", "tneb", "uppcl", "tata power", "adani electricity"],
+    "hi": ["बिजली", "विद्युत", "मीटर"],
+    "hinglish": ["bijli", "light kat"]
+  },
+
+  "kyc_request": {
+    "en": ["kyc", "re-kyc", "rekyc", "ekyc", "e-kyc", "pan card", "pan link", "link pan", "link your pan", "update pan", "update your pan", "pan update", "aadhaar link", "link aadhaar", "link your aadhaar"],
+    "hi": ["केवाईसी", "पैन कार्ड", "पैन लिंक", "आधार लिंक"],
+    "hinglish": ["kyc update karo", "kyc karwa"]
+  },
+
+  "receive_by_scan": {
+    "en": [
+      "re:(scan|approve|accept|enter\\s+(your\\s+)?(upi\\s+)?pin|enter\\s+(your\\s+)?mpin)\\W+(\\w+\\W+){0,6}?(to\\s+)?(receive|claim|get\\s+(your\\s+)?(refund|money|payment|amount|prize|reward|cashback|rs\\b|₹))",
+      "re:(receive|claim)\\W+(\\w+\\W+){0,6}?(by\\s+)?(scanning|approving|accepting|entering\\s+(your\\s+)?(upi\\s+)?pin)",
+      "re:(refund|cashback|reward)\\W+(\\w+\\W+){0,6}?(scan|qr|collect\\s+request|approve|upi\\s+pin)\\b",
+      "re:\\b(scan|qr)\\W+(\\w+\\W+){0,6}?(refund|cashback)"
+    ],
+    "hi": [
+      "re:स्कैन\\s*कर.{0,40}(पाएं|पाएँ|पाइए|मिलेगा|मिलेंगे|प्राप्त)",
+      "re:पिन\\s*डाल.{0,40}(पाएं|पाएँ|मिलेगा|मिलेंगे|प्राप्त)",
+      "re:(पाने|लेने)\\s*के\\s*लिए.{0,40}(स्कैन|पिन|अप्रूव)",
+      "re:(रिफंड|कैशबैक).{0,40}(स्कैन|पिन|अप्रूव)"
+    ],
+    "hinglish": [
+      "re:scan\\s*(karo|kare|karein|karen|kar\\s*ke|karke|kijiye)\\W+(\\w+\\W+){0,6}?(milega|milenge|paao|paaye|receive)",
+      "re:pin\\s*(daalo|dalo|daal\\s*do|dale|daalein|daale)\\W+(\\w+\\W+){0,6}?(milega|milenge|refund|paise)",
+      "re:(paane|pane|lene)\\s+ke\\s+liye\\W+(\\w+\\W+){0,4}?(scan|pin|approve)"
+    ]
+  },
+
+  "credit_claim": {
+    "_comment": "Words that say 'you will get money' (used with a pay QR or collect request).",
+    "en": ["receive", "refund", "cashback", "prize", "credit", "credited", "reward", "you won", "you have won", "get money", "get paid", "payment to you", "return your money"],
+    "hi": ["पाएं", "पाएँ", "प्राप्त", "रिफंड", "कैशबैक", "इनाम", "मिलेगा", "मिलेंगे"],
+    "hinglish": ["milega", "milenge", "paise milenge", "inaam", "refund milega"]
+  },
+
+  "refund_words": {
+    "_comment": "Words for prefilled_amount_refund.",
+    "en": ["refund", "cashback", "prize", "reward", "lottery", "return", "returned", "you won", "you have won"],
+    "hi": ["रिफंड", "कैशबैक", "इनाम", "लॉटरी", "वापस"],
+    "hinglish": ["wapas", "vapas", "inaam"]
+  },
+
+  "org_claim": {
+    "_comment": "Words that show the message claims to come from an organisation (used with a mobile-number sender or a collect request). Brand names of banks, government and utilities are added from brand_words.json.",
+    "en": ["bank", "dear customer", "dear user", "dear valued customer", "dear consumer", "customer care", "customer support", "helpline", "help desk", "helpdesk", "executive", "officer", "department", "government", "govt", "electricity", "board", "kyc", "income tax", "courier", "official"],
+    "hi": ["बैंक", "बिजली", "विभाग", "सरकार", "प्रिय ग्राहक", "ग्राहक सेवा", "अधिकारी"],
+    "hinglish": ["bijli"]
+  },
+
+  "collect_org_words": {
+    "_comment": "Words inside a collect request's UPI ID or note that mean 'an organisation is asking'.",
+    "en": ["bank", "kyc", "refund", "cashback", "reward", "govt", "government", "tax", "customs", "electricity", "bill", "support", "care", "helpdesk", "official", "verify", "verification", "update"],
+    "hi": ["बैंक", "रिफंड", "सरकार"],
+    "hinglish": ["bijli"]
+  },
+
+  "otp_pin_request": {
+    "en": [
+      "re:(share|tell|send|give|provide|forward|read\\s+out|say|confirm)\\W+(\\w+\\W+){0,3}?(otp|o\\.t\\.p|upi\\s+pin|mpin|pin|cvv|password)\\b",
+      "re:\\b(otp|mpin|pin|cvv)\\W+(\\w+\\W+){0,3}?(share\\s+(it|kar|karo|karein)|tell\\s+me|send\\s+(it|me)|batao|bataiye|bataye|batayein|bata\\s+do|bhejo|bhej\\s+do|bolo)"
+    ],
+    "hi": ["re:(ओटीपी|otp|पिन|pin)\\s*.{0,25}(बताएं|बताएँ|बताइए|बताओ|बता\\s*दें|भेजें|भेजो|शेयर\\s*कर)"],
+    "hinglish": ["re:\\b(otp|pin)\\b\\W+(\\w+\\W+){0,3}?(batao|bataiye|bataye|batayein|bata\\s+do|bhejo|bhej\\s+do|bolo|share\\s+karo)"]
+  },
+
+  "negation": {
+    "_comment": "If one of these is among the 2 words before an OTP/PIN request (or inside it), it is a warning, not a request.",
+    "en": ["not", "never", "don't", "dont", "do not", "no one", "nobody"],
+    "hi": ["मत", "न", "ना", "नहीं", "कभी"],
+    "hinglish": ["mat", "na", "nahi", "nahin", "kabhi"]
+  },
+
+  "remote_access_app": {
+    "en": ["anydesk", "any desk", "teamviewer", "team viewer", "quicksupport", "quick support", "rustdesk", "rust desk", "airdroid", "screen share", "screen sharing", "screenshare", "share your screen", "share screen"],
+    "hi": ["स्क्रीन शेयर", "एनीडेस्क"],
+    "hinglish": ["screen share karo"]
+  },
+
+  "prize_words": {
+    "en": ["lottery", "lucky draw", "you have won", "you won", "you've won", "prize", "jackpot", "kbc", "kaun banega crorepati", "lucky winner", "winner", "won rs", "won a"],
+    "hi": ["इनाम", "लॉटरी", "लकी ड्रा", "कौन बनेगा करोड़पति", "जीता है", "जीते हैं"],
+    "hinglish": ["inaam", "inam", "jeet gaye", "jeeta hai", "lottery lagi"]
+  },
+
+  "advance_fee": {
+    "en": [
+      "re:(processing|registration|clearance|release|handling|verification|gst|insurance|courier)\\s+(fee|fees|charge|charges)",
+      "re:(pay|deposit|transfer|send)\\W+(\\w+\\W+){0,5}?(fee|fees|charges?|tax|gst)\\W+(\\w+\\W+){0,4}?(to\\s+)?(claim|receive|get|release|unlock)",
+      "re:to\\s+(claim|receive|release|unlock)\\W+(\\w+\\W+){0,6}?(pay|deposit|transfer)\\W+(\\w+\\W+){0,5}?(fee|fees|charges?|tax|gst)"
+    ],
+    "hi": ["re:(पाने|लेने)\\s*के\\s*लिए.{0,60}(फीस|शुल्क|चार्ज)", "प्रोसेसिंग फीस", "रजिस्ट्रेशन फीस"],
+    "hinglish": ["re:(fee|fees|charge)\\s+(bharo|bhariye|jama\\s+karo|jama\\s+karein|bhejo)", "re:(paane|pane|lene)\\s+ke\\s+liye\\W+(\\w+\\W+){0,5}?(fee|fees|charge)"]
+  },
+
+  "credit_words": {
+    "_comment": "Says money was sent to you (for mistaken_credit_return).",
+    "en": ["credited", "received", "sent you", "sent to you", "transferred", "deposited", "sent it", "sent rs", "sent money"],
+    "hi": ["भेजे", "भेज दिए", "जमा हो गए", "जमा किए"],
+    "hinglish": ["bhej diye", "bheje", "bhej diya", "aa gaye", "daal diye", "transfer kar diye"]
+  },
+
+  "return_words": {
+    "en": ["by mistake", "mistakenly", "wrongly", "wrong number", "wrong account", "send back", "send it back", "return the money", "return it", "please return", "kindly return", "refund it back", "return my money"],
+    "hi": ["गलती से", "वापस"],
+    "hinglish": ["galti se", "galati se", "wapas", "vapas"]
+  },
+
+  "credit_alert": {
+    "_comment": "A bank-style 'money received' alert (for fake_credit_format).",
+    "en": ["has been credited", "is credited", "credited to your", "credited in your", "credited to a/c", "credited with", "received rs", "received inr"],
+    "hi": ["जमा किए गए", "जमा हुए", "जमा किया गया"],
+    "hinglish": ["jama hue", "credit hue"]
+  }
+}

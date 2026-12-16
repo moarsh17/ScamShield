@@ -1,0 +1,4 @@
+{
+  "_comment": "Official UPI IDs: [{ \"vpa\", \"org\", \"source_url\" }]. Empty on purpose: add an entry ONLY with an official source URL. Never invent one.",
+  "entries": []
+}

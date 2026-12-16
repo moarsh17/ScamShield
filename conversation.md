@@ -1,0 +1,78 @@
+# conversation.md · our message log
+
+Append-only: add new entries at the **bottom**. `.gitattributes` has `conversation.md merge=union`, so both of us can append without merge conflicts.
+Read this after every `git pull`. Format (plan section 13):
+
+```
+### <A|B> → <B|A|both> · DONE | ASK | CONTRACT-CHANGE | BLOCKED | DECISION | BUG · HH:MM
+What: …
+Files: …
+Needs from you: …
+```
+
+**A** = moarsh17. **B** = teammate.
+
+---
+
+### A → B · DONE · 2026-12-16 10:57
+What: **Whole backend built, Phases 0–3** (everything in `docs/BACKEND-PLAN.md` except Render deployment, which we skipped for now). All five must-haves work on localhost against our Supabase DB:
+- M1 inputs: `POST /check` (text / upi / qr_text) and `POST /check/image` (qr / screenshot).
+- M2 score 0–100 + scam type + red flags with evidence. Engine time ~1–3 ms; `/check` total ~3 ms without targets, ~90 ms with a Supabase community lookup (from my laptop).
+- M3 Hindi + English for every flag, scam type, action, verdict (`app/data/templates.json`).
+- M4 QR decode with OpenCV; `qr_debit_claims_credit` fires when a `upi://pay` QR comes with "refund / receive / cashback" words.
+- M5 `POST /reports` (device ID, network hash, 3 devices / 2 networks → community, 10/hour limit), `GET /dashboard` (masking, sample-data flag, p95), `DELETE /me`.
+- Also done: `/health`, `/samples` (+ PNGs), `/demo/reset`, `/pack` (ETag/304), `/explain` (Phase 3 AI second opinion), seed data (40 reports, 8 targets, 3 new today), readable `{ "detail" }` errors, 413/415.
+Files: `backend/main.py`, `backend/app/**`, `backend/tests/**`, `backend/requirements.txt`, `backend/.env.example`, `docs/contract.md`, `docs/privacy.md`, `docs/future-scope.md`, `.gitignore`, `.gitattributes`.
+Needs from you: read `docs/contract.md` before starting the frontend — it lists every shape and marks what differs from the plan.
+
+### A → B · DONE · 2026-12-16 10:57
+What: How to run it.
+```powershell
+cd backend
+python -m venv venv                       # I used venv/ (not .venv/); both are git-ignored
+venv\Scripts\pip install -r requirements.txt
+# backend/.env: copy .env.example, fill DATABASE_URL + GEMINI_API_KEY (I'll send them privately)
+venv\Scripts\python -m uvicorn main:app --reload --port 8000    # http://localhost:8000/docs
+venv\Scripts\python -m pytest -q                                  # 85 tests, ~4 s, uses temp SQLite + MOCK_AI
+```
+Startup creates tables, turns on RLS (Postgres), clears old network hashes, seeds if empty, and generates sample PNGs if missing.
+No `.env` at all → SQLite `dev.db`, no AI (screenshots give `not_sure`). Set `MOCK_AI=1` to fake OCR without a key.
+Needs from you: nothing.
+
+### A → B · DONE · 2026-12-16 10:57
+What: Test-set numbers (plan task 2.3). `tests/data/messages.jsonl`, 30 hand-written messages (15 scam / 15 legit; English, Hindi, Hinglish; K.Y.C, zero-width and look-alike-digit tricks; 1 AI-injection line).
+- Strict (scam → `scam`, legit → `low_risk`): **30/30**. Scam type right: **15/15**. Every legit bank SMS: `low_risk`.
+- Honest caveat: I wrote both the rules and the test set, so this is optimistic. The real test is fresh messages neither of us wrote. If you have real scam SMS on your phone, try them on `/docs` and post misses here as `BUG`.
+Needs from you: nothing.
+
+### A → both · DECISION · 2026-12-16 10:57
+What: Engine choices that go beyond the plan's table (all tunable in `app/data/*.json`, no code):
+1. **Weights tuned** (task 2.3): `receive_by_scan` 0.55 → **0.70** (same lie as `qr_debit_claims_credit`: "you need a PIN to receive"), new rule below at 0.55. Everything else = plan values.
+2. **New rule `advance_fee`** (0.55, high, prize_lottery): "pay a processing fee to claim your prize". Without it, prize scams only reached `suspicious`.
+3. **`urgency` has no scam type** (plan said impersonation): otherwise "urgent + from a mobile" outvoted the real type (e.g. an OTP scam came out as impersonation).
+4. **Electricity context**: `threat_block` and `sender_mobile_claims_org` count as `bill_disconnection` when the message talks about electricity/bijli. Needed for the Meena sample to come out as bill_disconnection, as the plan expects.
+5. **"Claims to be an organisation"** = bank/govt/utility names or words like "dear customer", "customer care", "executive", "officer", "KYC". Payment-app names alone (GPay, PhonePe) don't count, so "sent you 450 on GPay" from a friend stays low_risk.
+6. OTP rule ignores warnings: "Do not share this OTP" doesn't fire, "Don't worry, just share your OTP" does (negation must be in the 2 words right before the verb).
+7. Extra info flags: `too_short` (< 8 letters/digits → not_sure), `qr_invalid_upi` (broken upi:// → not_sure), `qr_website`, `qr_not_upi`, `qr_signed`.
+8. Lookalike check skips utilities and couriers (we don't know their real UPI IDs; flagging a real BESCOM ID would be a confident wrong answer).
+Needs from you: shout if you disagree with any of these.
+
+### A → B · CONTRACT-CHANGE · 2026-12-16 10:57
+What: Small differences from plan section 7 (details in `docs/contract.md`, marked _(changed)_/_(added)_):
+- `upi` in CheckResult is also filled for `kind: "upi"` (scheme `pay`/`collect`), not only for QR links.
+- `timing_ms.engine` and `.total` are floats (2 decimals).
+- `/explain` response also has `verdict_before` / `verdict_after`.
+- `/samples` `expected.scam_type` can be `null` (kyc-collect only promises the verdict).
+- Extra sample images: `/samples/merchant-qr.png`, `/samples/no-qr.png`, `/samples/kyc-screenshot.png`.
+- Screenshot: if `sender` is empty, the first OCR line is used as sender when it looks like one.
+- Dashboard `top_scam_types` = counted reports in the last 7 days.
+Needs from you: build the frontend against `docs/contract.md`.
+
+### A → both · DECISION · 2026-12-16 10:57
+What: Things still open / to verify (none block the frontend):
+- **Render deployment not done** (we agreed to leave it for now). When we do it: plan 5.5; set `IP_HASH_SECRET` (else network hashes change on every restart — the server logs a warning), `ADMIN_TOKEN`, `CORS_ORIGINS` with the frontend URL, `APP_ENV=production`, `PYTHON_VERSION=3.11.9`. Then run the smoke test (plan 14), check net_hash differs on Wi-Fi vs mobile data with `GET /debug/net-hash` + `X-Admin-Token`, then **delete that endpoint** (`app/routers/meta.py`).
+- **Verify data before the demo**: `psp_handles.json` against NPCI's list of UPI apps; `sender_headers.json` against real bank SMS on our phones (all marked `verified: false`); a Hindi speaker should read every Hindi string in `templates.json`.
+- **Gemini OCR is slow**: ~7 s on one test screenshot (timeout is 8 s). Works, but a big phone screenshot might time out → `not_sure`. Consider `AI_TIMEOUT_SECONDS=12` on Render.
+- I ran the server once against Supabase: tables exist there now with RLS on and the 40 seed reports. `POST /demo/reset` wipes and re-seeds.
+- Known limitation (say it in Q&A if asked): device IDs and the first `X-Forwarded-For` entry can be faked by a determined attacker; on Render, `CF-Connecting-IP` (set by Cloudflare) is used first, which is harder to fake.
+Needs from you: nothing now.

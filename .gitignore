@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.db
+node_modules/
+.next/
+.claude/settings.local.json

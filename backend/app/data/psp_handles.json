@@ -1,0 +1,26 @@
+{
+  "_comment": "UPI handle (after @) -> app. Starting list from docs/BACKEND-PLAN.md section 8. TODO before demo: check every entry against NPCI's published list of UPI apps and add a source_url per entry.",
+  "source": "docs/BACKEND-PLAN.md starting list (to verify against NPCI's list of UPI apps)",
+  "handles": {
+    "ybl": "PhonePe",
+    "ibl": "PhonePe",
+    "axl": "PhonePe",
+    "okaxis": "Google Pay",
+    "okhdfcbank": "Google Pay",
+    "okicici": "Google Pay",
+    "oksbi": "Google Pay",
+    "paytm": "Paytm",
+    "ptyes": "Paytm",
+    "ptaxis": "Paytm",
+    "pthdfc": "Paytm",
+    "ptsbi": "Paytm",
+    "upi": "BHIM",
+    "apl": "Amazon Pay",
+    "yapl": "Amazon Pay",
+    "rapl": "Amazon Pay",
+    "sbi": "SBI",
+    "hdfcbank": "HDFC Bank",
+    "icici": "ICICI Bank",
+    "axisbank": "Axis Bank"
+  }
+}

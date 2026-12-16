@@ -1,0 +1,28 @@
+{
+  "_comment": "Brands scammers pretend to be. words = matched in message text; ident = matched inside UPI IDs and link hosts (after look-alike normalising); handles = UPI handles the brand really owns (from psp_handles.json); domains = official websites. kind 'utility' and 'company' are used for 'claims to be an organisation' checks but not for lookalike_handle (we don't know their real UPI IDs).",
+  "source": "Official brand names and websites; handles from psp_handles.json. Domains ending in .bank.in, .gov.in and .nic.in are treated as official (reserved for banks / government).",
+  "official_suffixes": [".bank.in", ".gov.in", ".nic.in"],
+  "brands": [
+    { "id": "sbi", "name": "SBI", "kind": "bank", "words": ["sbi", "state bank", "state bank of india", "एसबीआई", "स्टेट बैंक"], "ident": ["sbi", "statebank"], "handles": ["sbi", "oksbi", "ptsbi"], "domains": ["onlinesbi.sbi", "sbi.co.in"] },
+    { "id": "hdfc", "name": "HDFC Bank", "kind": "bank", "words": ["hdfc", "एचडीएफसी"], "ident": ["hdfc"], "handles": ["hdfcbank", "okhdfcbank", "pthdfc"], "domains": ["hdfcbank.com"] },
+    { "id": "icici", "name": "ICICI Bank", "kind": "bank", "words": ["icici", "आईसीआईसीआई"], "ident": ["icici"], "handles": ["icici", "okicici"], "domains": ["icicibank.com"] },
+    { "id": "axis", "name": "Axis Bank", "kind": "bank", "words": ["axis bank"], "ident": ["axisbank"], "handles": ["axisbank", "okaxis", "ptaxis"], "domains": ["axisbank.com"] },
+    { "id": "kotak", "name": "Kotak Bank", "kind": "bank", "words": ["kotak"], "ident": ["kotak"], "handles": [], "domains": ["kotak.com"] },
+    { "id": "pnb", "name": "PNB", "kind": "bank", "words": ["pnb", "punjab national bank"], "ident": ["pnb", "punjabnational"], "handles": [], "domains": ["pnbindia.in"] },
+    { "id": "bob", "name": "Bank of Baroda", "kind": "bank", "words": ["bank of baroda"], "ident": ["bankofbaroda", "barodabank"], "handles": [], "domains": ["bankofbaroda.in"] },
+    { "id": "canara", "name": "Canara Bank", "kind": "bank", "words": ["canara bank"], "ident": ["canara"], "handles": [], "domains": ["canarabank.com"] },
+    { "id": "yes", "name": "Yes Bank", "kind": "bank", "words": ["yes bank"], "ident": ["yesbank"], "handles": [], "domains": ["yesbank.in"] },
+    { "id": "paytm", "name": "Paytm", "kind": "payment_app", "words": ["paytm", "पेटीएम"], "ident": ["paytm"], "handles": ["paytm", "ptyes", "ptaxis", "pthdfc", "ptsbi"], "domains": ["paytm.com"] },
+    { "id": "phonepe", "name": "PhonePe", "kind": "payment_app", "words": ["phonepe", "phone pe", "फोनपे"], "ident": ["phonepe"], "handles": ["ybl", "ibl", "axl"], "domains": ["phonepe.com"] },
+    { "id": "gpay", "name": "Google Pay", "kind": "payment_app", "words": ["gpay", "google pay", "गूगल पे"], "ident": ["gpay", "googlepay"], "handles": ["okaxis", "okhdfcbank", "okicici", "oksbi"], "domains": ["google.com"] },
+    { "id": "amazon", "name": "Amazon", "kind": "company", "words": ["amazon"], "ident": ["amazon"], "handles": ["apl", "yapl", "rapl"], "domains": ["amazon.in", "amazon.com"] },
+    { "id": "npci", "name": "NPCI / BHIM", "kind": "govt", "words": ["npci", "bhim"], "ident": ["npci", "bhim"], "handles": ["upi"], "domains": ["npci.org.in", "bhimupi.org.in"] },
+    { "id": "rbi", "name": "RBI", "kind": "govt", "words": ["rbi", "reserve bank", "आरबीआई", "रिज़र्व बैंक"], "ident": ["rbi", "reservebank"], "handles": [], "domains": ["rbi.org.in"] },
+    { "id": "incometax", "name": "Income Tax Department", "kind": "govt", "words": ["income tax", "आयकर"], "ident": ["incometax", "itdept", "itrefund"], "handles": [], "domains": [] },
+    { "id": "customs", "name": "Customs", "kind": "govt", "words": ["customs", "कस्टम"], "ident": ["customs"], "handles": [], "domains": [] },
+    { "id": "uidai", "name": "UIDAI / Aadhaar", "kind": "govt", "words": ["uidai", "aadhaar", "aadhar", "आधार"], "ident": ["uidai", "aadhaar", "aadhar"], "handles": [], "domains": [] },
+    { "id": "police", "name": "Police / Cyber Cell", "kind": "govt", "words": ["police", "cyber cell", "cbi", "पुलिस"], "ident": ["police", "cybercell"], "handles": [], "domains": [] },
+    { "id": "electricity", "name": "an electricity board", "kind": "utility", "words": ["electricity board", "bescom", "msedcl", "bses", "tata power", "adani electricity", "tneb", "tangedco", "uppcl", "pspcl", "cesc", "बिजली विभाग"], "ident": ["bescom", "msedcl", "bses", "tatapower", "adanielectricity", "tneb", "uppcl", "pspcl", "electricity", "bijli"], "handles": [], "domains": [] },
+    { "id": "courier", "name": "a courier company", "kind": "company", "words": ["fedex", "dhl", "blue dart", "bluedart", "india post"], "ident": ["fedex", "dhl", "bluedart", "indiapost"], "handles": [], "domains": ["fedex.com", "dhl.com", "bluedart.com", "indiapost.gov.in"] }
+  ]
+}

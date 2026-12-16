@@ -1,0 +1,17 @@
+{
+  "_comment": "Real 6-character SMS sender headers (the part after 'VM-', 'AD-' etc.) -> brand id in brand_words.json. verified=false until someone confirms it from a real SMS on their own phone. TODO before demo: verify each.",
+  "source": "Common Indian bank SMS headers; verify against real SMS on our own phones",
+  "headers": [
+    { "header": "HDFCBK", "brand": "hdfc",   "verified": false },
+    { "header": "ICICIB", "brand": "icici",  "verified": false },
+    { "header": "SBIINB", "brand": "sbi",    "verified": false },
+    { "header": "SBIUPI", "brand": "sbi",    "verified": false },
+    { "header": "AXISBK", "brand": "axis",   "verified": false },
+    { "header": "KOTAKB", "brand": "kotak",  "verified": false },
+    { "header": "PNBSMS", "brand": "pnb",    "verified": false },
+    { "header": "BOBTXN", "brand": "bob",    "verified": false },
+    { "header": "CANBNK", "brand": "canara", "verified": false },
+    { "header": "YESBNK", "brand": "yes",    "verified": false },
+    { "header": "PAYTMB", "brand": "paytm",  "verified": false }
+  ]
+}

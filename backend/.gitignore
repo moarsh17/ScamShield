@@ -25,3 +25,7 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local databases
+*.db
+*.sqlite3

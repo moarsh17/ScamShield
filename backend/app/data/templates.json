@@ -1,0 +1,135 @@
+{
+  "_comment": "All user-facing text, English + Hindi. Plain words, about 20 words max. {placeholders} are filled by the engine. TODO: a Hindi speaker reviews every Hindi string before the demo.",
+
+  "verdicts": {
+    "scam":       { "en": "This looks like a scam.", "hi": "यह धोखा लगता है।" },
+    "suspicious": { "en": "This looks suspicious. Be careful.", "hi": "यह संदिग्ध लगता है। सावधान रहें।" },
+    "low_risk":   { "en": "We found little risk.", "hi": "हमें ज़्यादा खतरा नहीं दिखा।" },
+    "not_sure":   { "en": "We are not sure. Don't pay until you are.", "hi": "हमें पक्का नहीं पता। जब तक पक्का न हो, पैसे न भेजें।" }
+  },
+
+  "low_risk_extra": {
+    "en": "Never share your UPI PIN or OTP. You never need a PIN to receive money.",
+    "hi": "अपना UPI PIN या OTP कभी किसी को न बताएं। पैसे पाने के लिए कभी PIN नहीं चाहिए।"
+  },
+
+  "not_sure_actions": {
+    "qr_unreadable":  { "en": "Couldn't read the QR. Retake the photo. Don't pay until you're sure.", "hi": "QR नहीं पढ़ पाए। दोबारा फोटो लें। पक्का होने तक पैसे न भेजें।" },
+    "ocr_failed":     { "en": "Couldn't read the picture. Paste the message text instead. Don't pay until you're sure.", "hi": "तस्वीर नहीं पढ़ पाए। मैसेज का टेक्स्ट पेस्ट करें। पक्का होने तक पैसे न भेजें।" },
+    "too_short":      { "en": "Paste the full message so we can check it. Don't pay until you're sure.", "hi": "पूरा मैसेज पेस्ट करें ताकि हम जांच सकें। पक्का होने तक पैसे न भेजें।" },
+    "qr_invalid_upi": { "en": "This payment QR is broken. Don't pay with it. Ask for the payee's UPI ID instead.", "hi": "यह पेमेंट QR खराब है। इससे पैसे न भेजें। उनकी UPI ID मांगें।" },
+    "bharat_qr":      { "en": "We can't check this QR type yet. Don't pay until you're sure who gets the money.", "hi": "हम अभी इस QR की जांच नहीं कर सकते। पैसे किसे जाएंगे, यह पक्का होने तक न भेजें।" }
+  },
+
+  "scam_types": {
+    "fake_kyc": {
+      "en": "Fake KYC / account block", "hi": "नकली KYC / खाता बंद",
+      "action_en": "Do not click the link or pay. Banks never ask for KYC through SMS links or UPI.",
+      "action_hi": "लिंक पर क्लिक न करें, पैसे न भेजें। बैंक कभी SMS लिंक या UPI से KYC नहीं मांगते।",
+      "explain_en": "Someone is pretending to be your bank and scaring you about KYC to steal your money.",
+      "explain_hi": "कोई आपका बैंक बनकर KYC के नाम पर डरा रहा है, ताकि आपके पैसे चुरा सके।"
+    },
+    "bill_disconnection": {
+      "en": "Electricity/bill cut threat", "hi": "बिजली/बिल काटने की धमकी",
+      "action_en": "Do not call the number in the message. Check your bill on the official app or website.",
+      "action_hi": "मैसेज वाले नंबर पर फोन न करें। अपना बिल आधिकारिक ऐप या वेबसाइट पर देखें।",
+      "explain_en": "Someone is threatening to cut your electricity or service so you panic and pay them.",
+      "explain_hi": "कोई बिजली या सेवा काटने की धमकी दे रहा है, ताकि आप घबराकर उसे पैसे दे दें।"
+    },
+    "refund_scan": {
+      "en": "Fake refund: scanning or approving takes money", "hi": "नकली रिफंड: स्कैन या अप्रूव करने से पैसे कटते हैं",
+      "action_en": "Do not scan. Do not enter your PIN. You never need a PIN to receive money.",
+      "action_hi": "स्कैन न करें। अपना PIN न डालें। पैसे पाने के लिए कभी PIN नहीं चाहिए।",
+      "explain_en": "Someone is pretending to give you money. Scanning, approving or entering your PIN sends your money to them.",
+      "explain_hi": "कोई आपको पैसे देने का नाटक कर रहा है। स्कैन, अप्रूव या PIN डालने से आपके पैसे उसके पास चले जाएंगे।"
+    },
+    "prize_lottery": {
+      "en": "Fake prize / lottery", "hi": "नकली इनाम / लॉटरी",
+      "action_en": "There is no prize. Do not pay any \"fee\" to receive it.",
+      "action_hi": "कोई इनाम नहीं है। इसे पाने के लिए कोई \"फीस\" न दें।",
+      "explain_en": "Someone says you won a prize so that you pay a \"fee\" or share your details.",
+      "explain_hi": "कोई कहता है कि आपने इनाम जीता है, ताकि आप \"फीस\" दें या अपनी जानकारी दें।"
+    },
+    "mistaken_credit": {
+      "en": "\"Sent by mistake, please return\"", "hi": "\"गलती से भेजे, वापस करो\"",
+      "action_en": "Check your bank app, not the SMS. If the money isn't there, send nothing. If it is, tell them to contact their bank.",
+      "action_hi": "SMS नहीं, अपना बैंक ऐप देखें। पैसे नहीं आए तो कुछ न भेजें। आए हैं तो उन्हें अपने बैंक से बात करने को कहें।",
+      "explain_en": "Someone claims they sent you money by mistake. Usually no money came, and they want you to send your own.",
+      "explain_hi": "कोई कहता है कि उसने गलती से पैसे भेजे। अक्सर कोई पैसा नहीं आता, और वे चाहते हैं कि आप अपने पैसे भेजें।"
+    },
+    "otp_remote_access": {
+      "en": "Asks for OTP/PIN or a screen-sharing app", "hi": "OTP/PIN या स्क्रीन शेयर ऐप की मांग",
+      "action_en": "Never share OTP or PIN. Never install an app someone asks you to on a call.",
+      "action_hi": "OTP या PIN कभी न बताएं। फोन पर कोई कहे तो कोई ऐप इंस्टॉल न करें।",
+      "explain_en": "Someone wants your OTP, PIN or control of your phone. With it they can empty your account.",
+      "explain_hi": "कोई आपका OTP, PIN या फोन का कंट्रोल चाहता है। इससे वह आपका खाता खाली कर सकता है।"
+    },
+    "impersonation": {
+      "en": "Pretending to be a bank, company or government", "hi": "बैंक, कंपनी या सरकार बनकर धोखा",
+      "action_en": "Contact the organisation yourself, using its official app or number.",
+      "action_hi": "संस्था से खुद संपर्क करें, उसके आधिकारिक ऐप या नंबर से।",
+      "explain_en": "Someone may be pretending to be a bank, company or government office.",
+      "explain_hi": "कोई बैंक, कंपनी या सरकारी दफ्तर होने का नाटक कर सकता है।"
+    },
+    "none": {
+      "en": "No known scam pattern", "hi": "कोई जाना-पहचाना धोखा नहीं मिला",
+      "action_en": "Never share your UPI PIN or OTP.",
+      "action_hi": "अपना UPI PIN या OTP कभी किसी को न बताएं।",
+      "explain_en": "We found no known scam pattern. That does not prove it is safe.",
+      "explain_hi": "हमें कोई जाना-पहचाना धोखा नहीं मिला। इसका मतलब यह नहीं कि यह पक्का सुरक्षित है।"
+    }
+  },
+
+  "flags": {
+    "urgency":                  { "en": "It rushes you to act fast. Scammers create panic so you don't stop to think.", "hi": "यह आपको जल्दी करने को कहता है। ठग घबराहट पैदा करते हैं ताकि आप सोचें नहीं।" },
+    "threat_block":             { "en": "It threatens to block or cut your service. Real companies don't threaten like this.", "hi": "यह सेवा बंद करने की धमकी देता है। असली कंपनियां ऐसे धमकी नहीं देतीं।" },
+    "kyc_request":              { "en": "It asks you to update KYC. Banks never ask for KYC through SMS links or UPI.", "hi": "यह KYC अपडेट करने को कहता है। बैंक कभी SMS लिंक या UPI से KYC नहीं मांगते।" },
+    "receive_by_scan":          { "en": "It asks you to scan, approve or enter your PIN to get money. You never need a PIN to receive money.", "hi": "यह पैसे पाने के लिए स्कैन, अप्रूव या PIN डालने को कहता है। पैसे पाने के लिए कभी PIN नहीं चाहिए।" },
+    "qr_debit_claims_credit":   { "en": "This QR takes {amount_en} from you. Scanning a QR never gives you money.", "hi": "यह QR आपसे {amount_hi} लेगा। QR स्कैन करने से कभी पैसे नहीं मिलते।" },
+    "mandate_qr":               { "en": "This QR sets up AutoPay. It can take money from your account again and again.", "hi": "यह QR ऑटोपे चालू करता है। यह आपके खाते से बार-बार पैसे ले सकता है।" },
+    "collect_from_org":         { "en": "This request takes {amount_en} from you. It claims to be an organisation, but approving it pays them.", "hi": "यह रिक्वेस्ट आपसे {amount_hi} लेगी। यह किसी संस्था के नाम से है, पर अप्रूव करने पर पैसे उन्हें जाएंगे।" },
+    "lookalike_handle":         { "en": "The UPI ID uses {brand}'s name but belongs to {app_en} (@{handle}), not {brand}.", "hi": "यह UPI ID {brand} का नाम इस्तेमाल करती है, पर यह {app_hi} (@{handle}) की है, {brand} की नहीं।" },
+    "unknown_psp_handle":       { "en": "The UPI ID ends in @{handle}, which is not a UPI app we know.", "hi": "यह UPI ID @{handle} पर खत्म होती है, जिसे हम किसी जाने-माने UPI ऐप के रूप में नहीं जानते।" },
+    "name_not_verified":        { "en": "The name \"{name}\" in the QR was typed by whoever made it. Nobody checked it.", "hi": "QR में लिखा नाम \"{name}\" बनाने वाले ने खुद लिखा है। इसकी किसी ने जांच नहीं की।" },
+    "org_but_personal":         { "en": "It claims to be {org_en} but pays a personal account, not a registered business.", "hi": "यह खुद को {org_hi} बताता है, पर पैसे एक निजी खाते में जाते हैं, किसी रजिस्टर्ड बिज़नेस में नहीं।" },
+    "prefilled_amount_refund":  { "en": "The amount {amount_en} is already filled in, while it talks about a refund or prize.", "hi": "राशि {amount_hi} पहले से भरी है, जबकि बात रिफंड या इनाम की हो रही है।" },
+    "sender_mobile_claims_org": { "en": "It claims to be from a bank, company or office but came from a personal mobile number.", "hi": "यह खुद को बैंक, कंपनी या दफ्तर का बताता है, पर एक निजी मोबाइल नंबर से आया है।" },
+    "sender_header_unknown":    { "en": "The sender name {header} is not on our list of known bank senders.", "hi": "भेजने वाले का नाम {header} हमारी जानी-पहचानी बैंक सूची में नहीं है।" },
+    "header_bank_mismatch":     { "en": "The sender is {header_bank}, but the message talks about {text_bank}.", "hi": "भेजने वाला {header_bank} है, पर मैसेज {text_bank} की बात करता है।" },
+    "suspicious_link":          { "en": "This link is risky: {why_en}. Don't open it.", "hi": "यह लिंक खतरनाक है: {why_hi}। इसे न खोलें।" },
+    "otp_pin_request":          { "en": "It asks for your OTP or PIN. No bank or company ever asks for these.", "hi": "यह आपका OTP या PIN मांगता है। कोई बैंक या कंपनी कभी यह नहीं मांगती।" },
+    "remote_access_app":        { "en": "It asks you to use a screen-sharing app. With it, they can see and control your phone.", "hi": "यह स्क्रीन शेयर करने वाला ऐप चलाने को कहता है। इससे वे आपका फोन देख और चला सकते हैं।" },
+    "prize_words":              { "en": "It says you won a prize or lottery. You can't win something you never entered.", "hi": "यह कहता है कि आपने इनाम या लॉटरी जीती है। जिसमें आपने भाग नहीं लिया, वह आप जीत नहीं सकते।" },
+    "advance_fee":              { "en": "It asks you to pay a fee to get money. Real prizes and refunds never need a fee.", "hi": "यह पैसे पाने के लिए फीस मांगता है। असली इनाम या रिफंड के लिए कभी फीस नहीं लगती।" },
+    "mistaken_credit_return":   { "en": "Someone says they sent money by mistake and wants it back. This is a common trick.", "hi": "कोई कहता है कि उसने गलती से पैसे भेजे और वापस मांग रहा है। यह एक आम चाल है।" },
+    "fake_credit_format":       { "en": "This 'money received' message looks fake: {why_en}.", "hi": "यह 'पैसे मिले' वाला मैसेज नकली लगता है: {why_hi}।" },
+    "community_reported":       { "en": "{count} people have reported {target} as a scam.", "hi": "{count} लोगों ने {target} को धोखा बताया है।" },
+    "community_seen":           { "en": "Someone reported {target} before. Others have not confirmed it yet.", "hi": "किसी ने पहले {target} की शिकायत की है। दूसरों ने अभी पुष्टि नहीं की।" },
+    "qr_unreadable":            { "en": "We couldn't read a QR code in this picture.", "hi": "हम इस तस्वीर में QR कोड नहीं पढ़ पाए।" },
+    "ocr_failed":               { "en": "We couldn't read the text in this picture.", "hi": "हम इस तस्वीर का टेक्स्ट नहीं पढ़ पाए।" },
+    "too_short":                { "en": "The message is too short to judge.", "hi": "मैसेज जांचने के लिए बहुत छोटा है।" },
+    "qr_invalid_upi":           { "en": "This UPI QR is broken or incomplete.", "hi": "यह UPI QR खराब या अधूरा है।" },
+    "bharat_qr":                { "en": "This is a Bharat QR. We can't check this type yet.", "hi": "यह भारत QR है। हम अभी इस तरह के QR की जांच नहीं कर सकते।" },
+    "qr_website":               { "en": "This QR opens a website, not a payment. Check the link before opening it.", "hi": "यह QR पेमेंट नहीं, एक वेबसाइट खोलता है। खोलने से पहले लिंक जांचें।" },
+    "qr_not_upi":               { "en": "This QR has plain text, not a UPI payment.", "hi": "इस QR में सादा टेक्स्ट है, UPI पेमेंट नहीं।" },
+    "qr_signed":                { "en": "This QR has a digital signature. We can't verify it here.", "hi": "इस QR में डिजिटल सिग्नेचर है। हम यहां इसकी जांच नहीं कर सकते।" },
+    "allowlisted":              { "en": "This UPI ID is on our list of official IDs ({org}).", "hi": "यह UPI ID हमारी आधिकारिक सूची में है ({org})।" }
+  },
+
+  "fill": {
+    "amount_unknown":  { "en": "money", "hi": "पैसे" },
+    "app_unknown":     { "en": "an unknown app", "hi": "किसी अनजान ऐप" },
+    "org_unknown":     { "en": "an organisation", "hi": "एक संस्था" },
+    "link_why": {
+      "apk":          { "en": "it downloads an app file (.apk)", "hi": "यह एक ऐप फाइल (.apk) डाउनलोड करता है" },
+      "raw_ip":       { "en": "it uses a number instead of a website name", "hi": "इसमें वेबसाइट के नाम की जगह नंबर है" },
+      "shortener":    { "en": "it is a short link that hides where it really goes", "hi": "यह छोटा लिंक है जो असली पता छिपाता है" },
+      "brand_domain": { "en": "it uses {brand}'s name but is not {brand}'s website", "hi": "यह {brand} का नाम लेता है, पर {brand} की वेबसाइट नहीं है" },
+      "http":         { "en": "it is not a secure (https) website", "hi": "यह सुरक्षित (https) वेबसाइट नहीं है" }
+    },
+    "credit_why": {
+      "mobile":  { "en": "it came from a mobile number, not a bank", "hi": "यह बैंक से नहीं, एक मोबाइल नंबर से आया है" },
+      "ref":     { "en": "the UPI reference number is not 12 digits", "hi": "UPI रेफरेंस नंबर 12 अंकों का नहीं है" }
+    }
+  }
+}
