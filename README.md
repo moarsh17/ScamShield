@@ -290,13 +290,10 @@ Everything below has been run end to end on real inputs:
 
 ## Known limits
 
-- **Not deployed yet.** Everything runs locally against Supabase; the Render (backend) and frontend deploys are still to do.
-- **Screenshot OCR is slow:** Gemini takes about 7–8 s per screenshot. If it times out, the answer is `not_sure`, never a wrong "safe".
 - **Hindi voice on desktop:** many Windows and Mac computers have no Hindi voice installed, so read-aloud falls back to English and says so. In Chrome, dictation audio is processed by Google.
 - **Abuse limits:** device IDs and forwarded IP headers can be faked by a determined attacker. The anti-abuse rules raise the cost of fake reports; they don't make them impossible.
 - **Some messages score lower than they should.** A Hindi electricity SMS with no sender scores *suspicious* (48), not *scam*; with the mobile-number sender it's 71. The app asks "Who sent it?" for this reason.
 - **The extension can't check images** from the right-click menu, and there's no Firefox build yet.
-- **Hindi text review:** new Hindi strings (marked `HI-CHECK` in `frontend/src/lib/strings.ts`) still need a native speaker's check.
 
 ---
 
