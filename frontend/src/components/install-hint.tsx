@@ -4,6 +4,7 @@ import { Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/components/site-header";
 import { useT } from "@/lib/prefs";
+import { cn } from "@/lib/utils";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -13,7 +14,7 @@ const DISMISS_KEY = "install_hint_dismissed";
  * "Check in one tap": once installed, the app appears in Android's share sheet (manifest
  * share_target). Shown only when the browser offers installation (Chrome / Edge on Android or desktop).
  */
-export function InstallHint() {
+export function InstallHint({ className }: { className?: string }) {
   const t = useT();
   const [evt, setEvt] = useState<InstallEvent | null>(null);
 
@@ -34,15 +35,15 @@ export function InstallHint() {
 
   if (!evt) return null;
   return (
-    <aside className="m-pop rounded-[1.5rem] bg-brand p-5 text-brand-ink">
-      <div className="flex items-start gap-3">
-        <Share2 className="mt-1.5 size-5 shrink-0" aria-hidden />
+    <aside className={cn("m-pop rounded-[1.5rem] bg-brand p-5 text-center text-brand-ink", className)}>
+      <div className="flex flex-col items-center gap-2">
+        <Share2 className="size-5 shrink-0" aria-hidden />
         <div className="min-w-0">
           <p className="font-display text-[1.45rem] font-extrabold leading-tight tracking-[-0.02em]">{t("install_title")}</p>
           <p className="mt-1 text-[0.95rem] leading-relaxed">{t("install_body", { app: APP_NAME })}</p>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
         <button
           type="button"
           className="press h-11 rounded-full bg-brand-ink px-5 text-[0.95rem] font-bold text-white hover:opacity-90"

@@ -462,16 +462,16 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-8">
-      <section className="pb-7 pt-6 sm:pb-10 sm:pt-12">
+      <section className="pb-7 pt-6 text-center sm:pb-10 sm:pt-12">
         <h1
           className={cn(
-            "font-display m-rise max-w-[15ch] text-[2.6rem] font-extrabold tracking-[-0.022em] sm:text-[4.2rem] lg:text-[5.4rem]",
+            "font-display m-rise mx-auto max-w-[15ch] text-[2.6rem] font-extrabold tracking-[-0.022em] sm:text-[4.2rem] lg:text-[5.4rem]",
             lang === "hi" ? "leading-[1.2]" : "leading-[0.95]",
           )}
         >
           {t("hero_title")}
         </h1>
-        <p className="m-rise mt-4 max-w-[48ch] text-[1.1rem] leading-relaxed text-muted-foreground" style={{ animationDelay: "80ms" }}>
+        <p className="m-rise mx-auto mt-4 max-w-[48ch] text-[1.1rem] leading-relaxed text-muted-foreground" style={{ animationDelay: "80ms" }}>
           {t("hero_sub")}
         </p>
       </section>
@@ -751,9 +751,9 @@ export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
           )}
           <ReadAloudSwitch className="bg-card" />
           <p className="text-sm text-muted-foreground">{t("privacy_line")}</p>
-          <InstallHint />
         </div>
       </div>
+      <InstallHint className="mx-auto mt-10 max-w-xl" />
     </div>
   );
 }
