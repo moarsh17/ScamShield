@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Scam Shield: check before you pay",
   "short_name": "Scam Shield",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Select a message, UPI ID or link on any page, right-click, and check it for scam signs in one tap. Hindi and English.",
   "permissions": ["contextMenus", "storage"],
   "background": { "service_worker": "background.js", "type": "module" },

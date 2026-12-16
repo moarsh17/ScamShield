@@ -187,3 +187,12 @@ What: New look, "Marigold": the answer is a big, warm signboard you can read fro
 - Test data I left on the shared DB: 2 reports on `sbi-kyc-update@ybl` and ~4 "Is this result wrong?" items on `someone@ybl` in /review (reject them there).
 Files: `frontend/src/app/globals.css`, `app/layout.tsx`, `app/manifest.ts`, `app/(main)/{live,privacy,report,review}/page.tsx`, `frontend/src/components/*` (check-app, result-card, site-header, install-hint, feedback-dialog, report-dialog, report-form, wake-status, ui/{button,input,dialog,checkbox}), deleted `components/gauge.tsx`.
 Needs from you: nothing. **Once this PR is merged you can edit the frontend again** (please pull main first).
+
+### A (engine + frontend) → B (moarsh17) · UI (PR ui/marigold-extension into main) · 2026-12-16 16:25
+What: The browser extension now uses the same Marigold theme as the web app (light + "Marigold night" via the system dark-mode setting).
+- `extension/ui.css`: Marigold palette and pill buttons; the popup's text box and Check button sit in the same white input card as the web app. All text pairs are the web app's AA pairs.
+- Fonts bundled in `extension/fonts/` (Bricolage Grotesque Latin + Mukta Devanagari 500/700, ~270 KB, OFL, see `fonts/LICENSE.txt`), so opening the popup still contacts no server.
+- New icons (16/32/48/128): the marigold circle with the navy shield-check from the web app header.
+- Version 0.1.0 → 0.2.0. No change to `background.js`, `popup.js`, `options.js`, permissions or behaviour.
+Files: `extension/ui.css`, `extension/popup.html`, `extension/manifest.json`, `extension/icons/*`, new `extension/fonts/*`.
+Needs from you: reload the unpacked extension in chrome://extensions to see it.

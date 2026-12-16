@@ -1,0 +1,7 @@
+Fonts bundled with the Scam Shield extension (copied from the web app's next/font build, subset by Google Fonts):
+
+- bricolage-grotesque-latin.woff2: Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors
+  (https://github.com/ateliertriay/bricolage).
+- mukta-devanagari-500.woff2, mukta-devanagari-700.woff2: Mukta, Copyright 2017 Ek Type (www.ektype.in).
+
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org/open-font-license-official-text/
