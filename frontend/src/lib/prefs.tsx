@@ -58,14 +58,29 @@ export function setTheme(t: Theme) {
   emit();
 }
 
+const READ_KEY = "read_aloud";
+
+/** Read every new result aloud (for people who can't read the screen). Off by default. */
+export function useReadAloud(): boolean {
+  return useSyncExternalStore(subscribe, () => localStorage.getItem(READ_KEY) === "1", () => false);
+}
+
+export function setReadAloud(on: boolean) {
+  localStorage.setItem(READ_KEY, on ? "1" : "0");
+  emit();
+}
+
+/** A UI string in a given language (outside React, e.g. to build text to read aloud). */
+export function translate(lang: Lang, key: StringKey, vars?: Record<string, string | number>) {
+  let s: string = STRINGS[key][lang] ?? STRINGS[key].en;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+  return s;
+}
+
 /** t("key") in the current language; {name} placeholders are filled from vars. */
 export function useT() {
   const lang = useLang();
-  return (key: StringKey, vars?: Record<string, string | number>) => {
-    let s: string = STRINGS[key][lang] ?? STRINGS[key].en;
-    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
-    return s;
-  };
+  return (key: StringKey, vars?: Record<string, string | number>) => translate(lang, key, vars);
 }
 
 /** Pick the right half of an API Bilingual object. */

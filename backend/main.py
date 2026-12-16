@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.config import get_settings
 from app.db import SessionLocal, init_db
 from app.engine.pack import get_pack
-from app.routers import check, dashboard, meta, reports
+from app.routers import check, dashboard, feedback, meta, reports
 from app.samples import ensure_sample_images
 from app.seed import seed_if_empty
 from app.services.community import purge_old_net_hashes
@@ -54,8 +54,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Device-Id", "If-None-Match"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Device-Id", "X-Admin-Token", "If-None-Match"],
     expose_headers=["ETag"],
 )
 
@@ -98,6 +98,7 @@ app.include_router(meta.router)
 app.include_router(check.router)
 app.include_router(reports.router)
 app.include_router(dashboard.router)
+app.include_router(feedback.router)
 
 
 @app.get("/", include_in_schema=False)

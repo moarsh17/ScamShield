@@ -6,29 +6,69 @@ import {
   Link2,
   Loader2,
   MessageSquareText,
+  Mic,
   QrCode,
   RotateCcw,
   ScanText,
   ShieldQuestion,
+  Square,
+  Volume2,
   X,
 } from "lucide-react";
 import { startTransition, useEffect, useRef, useState, ViewTransition } from "react";
+import { FeedbackDialog, type FeedbackContext } from "@/components/feedback-dialog";
+import { InstallHint } from "@/components/install-hint";
 import { ReportDialog } from "@/components/report-dialog";
 import type { ReportPrefill } from "@/components/report-form";
-import { ResultCard, VERDICT_STYLE } from "@/components/result-card";
+import { type ExplainSource, ResultCard, spokenResult, VERDICT_STYLE } from "@/components/result-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePreScore, useServerState, WakeBanner } from "@/components/wake-status";
-import type { Channel, CheckBody, CheckResult, Sample, Verdict } from "@/lib/api";
+import type { Channel, CheckBody, CheckResult, InputKind, Sample, Verdict } from "@/lib/api";
 import { ApiError, api, fetchSampleImage } from "@/lib/api";
 import { detectInput } from "@/lib/detect";
-import { useT } from "@/lib/prefs";
+import { setReadAloud, useLang, useReadAloud, useT } from "@/lib/prefs";
 import type { StringKey } from "@/lib/strings";
 import { cn } from "@/lib/utils";
+import { type DictationError, speakBi, stopSpeaking, useDictation, useTtsSupported } from "@/lib/voice";
 
 type Photo = { id: number; file: Blob; name: string; kind: "qr" | "screenshot" | null; url: string };
 /** One checked item. Items checked together share a batch id. */
-type Done = { id: string; batch: number; summary: string; r: CheckResult; channel: Channel };
+type Done = {
+  id: string;
+  batch: number;
+  summary: string;
+  r: CheckResult;
+  channel: Channel;
+  inputKind: InputKind;
+  /** The typed request (for the AI second opinion). Photos: built from what we read, see explainSource. */
+  body: CheckBody | null;
+  sender?: string;
+  context?: string;
+};
+type Call = Omit<Done, "id" | "batch" | "r"> & { run: () => Promise<CheckResult> };
+
+/** Something shared into the app (Android share sheet or the browser extension). */
+export type SharedInput = { text?: string; files?: { file: Blob; name: string }[]; autoRun?: boolean; notice?: string };
+
+const MIC_ERROR: Record<DictationError, StringKey> = {
+  "not-allowed": "mic_denied",
+  "no-speech": "mic_no_speech",
+  network: "mic_network",
+  other: "mic_error",
+};
+
+/** What the AI second opinion should re-read for a result: the typed input, or the text we read from a photo. */
+function explainSource(d: Done): ExplainSource {
+  if (d.body) return d.body;
+  if (d.inputKind === "screenshot" && d.r.extracted.ocr_text?.trim()) {
+    return { kind: "text", text: d.r.extracted.ocr_text.slice(0, 5000), ...(d.sender ? { sender: d.sender } : {}) };
+  }
+  if (d.inputKind === "qr_image" && d.r.extracted.qr_text) {
+    return { kind: "qr_text", qr_text: d.r.extracted.qr_text, ...(d.context ? { context_text: d.context } : {}) };
+  }
+  return null;
+}
 
 const CHANNELS: Channel[] = ["sms", "whatsapp", "call", "other"];
 const MAX_PHOTOS = 6;
@@ -42,18 +82,30 @@ function byRisk(a: Done, b: Done) {
   return VERDICT_RANK[b.r.verdict] - VERDICT_RANK[a.r.verdict] || b.r.score - a.r.score;
 }
 
-export function CheckApp() {
+export function CheckApp({ initial }: { initial?: SharedInput } = {}) {
   const t = useT();
+  const lang = useLang();
   const server = useServerState();
+  const readAloud = useReadAloud();
+  const ttsSupported = useTtsSupported();
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => initial?.text?.slice(0, 5000) ?? "");
   const [sender, setSender] = useState("");
   const [channel, setChannel] = useState<Channel | "">("");
   const [showDetails, setShowDetails] = useState(false);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [collect, setCollect] = useState(false);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  // Shared screenshots arrive already chosen: a screenshot check also reads any QR in the picture.
+  const [photos, setPhotos] = useState<Photo[]>(() =>
+    (initial?.files ?? []).slice(0, MAX_PHOTOS).map((f) => ({
+      id: ++photoSeq,
+      file: f.file,
+      name: f.name,
+      kind: "screenshot" as const,
+      url: URL.createObjectURL(f.file),
+    })),
+  );
   const [samples, setSamples] = useState<Sample[]>([]);
   const [dragging, setDragging] = useState(false);
 
@@ -64,6 +116,15 @@ export function CheckApp() {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [batchErrors, setBatchErrors] = useState<Record<number, string[]>>({});
   const [reportOpen, setReportOpen] = useState(false);
+  const [wrongCtx, setWrongCtx] = useState<FeedbackContext | null>(null);
+  const [aiScores, setAiScores] = useState<Record<string, number>>({});
+  const [notice, setNotice] = useState<string | null>(initial?.notice ?? null);
+  // Shared from another app: check it as soon as the server is awake.
+  const autoRun = useRef(!!initial?.autoRun && !!(initial.text?.trim() || initial.files?.length));
+
+  const mic = useDictation(lang, (said) => {
+    if (said) setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${said}` : said));
+  });
 
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
@@ -79,13 +140,23 @@ export function CheckApp() {
   useEffect(() => {
     // CSS fallback for browsers without the View Transitions API.
     if (typeof document.startViewTransition !== "function") document.documentElement.classList.add("no-vt");
+    urlsRef.current.push(...photos.map((p) => p.url)); // shared photos made in the initial state
     const urls = urlsRef.current;
     return () => urls.forEach((u) => URL.revokeObjectURL(u));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (server === "ready") api.samples().then(setSamples).catch(() => {});
   }, [server]);
+
+  useEffect(() => {
+    if (autoRun.current && server === "ready" && (text.trim() || photos.length)) {
+      autoRun.current = false;
+      submit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [server, text, photos]);
 
   function addPhotos(files: { file: Blob; name: string; kind?: Photo["kind"] }[]) {
     if (!files.length) return;
@@ -121,8 +192,8 @@ export function CheckApp() {
   }
 
   /** Build one call per thing the user gave us: the typed text (if any) and every photo. */
-  function buildCalls(): { summary: string; channel: Channel; run: () => Promise<CheckResult> }[] | null {
-    const calls: { summary: string; channel: Channel; run: () => Promise<CheckResult> }[] = [];
+  function buildCalls(): Call[] | null {
+    const calls: Call[] = [];
     const ch = (channel || "other") as Channel;
     const typed = text.trim();
     // With a QR photo, the typed text is the message that came with it (the QR debit-vs-credit check).
@@ -136,10 +207,10 @@ export function CheckApp() {
         ...(amount !== "" ? { amount: Number(amount) } : {}),
         ...(note.trim() ? { note: note.trim() } : {}),
       };
-      calls.push({ summary: shortText(typed), channel: collect ? "collect" : ch, run: () => api.check(body) });
+      calls.push({ summary: shortText(typed), channel: collect ? "collect" : ch, inputKind: "upi", body, run: () => api.check(body) });
     } else if (detected.kind === "qr_text") {
       const body: CheckBody = { kind: "qr_text", qr_text: detected.qr_text, ...(detected.context_text ? { context_text: detected.context_text } : {}) };
-      calls.push({ summary: shortText(typed), channel: "qr", run: () => api.check(body) });
+      calls.push({ summary: shortText(typed), channel: "qr", inputKind: "qr_text", body, run: () => api.check(body) });
     } else if (detected.kind === "text") {
       const body: CheckBody = {
         kind: "text",
@@ -147,7 +218,7 @@ export function CheckApp() {
         ...(sender.trim() ? { sender: sender.trim() } : {}),
         ...(channel ? { channel } : {}),
       };
-      calls.push({ summary: `${t("text_item")}: ${shortText(typed)}`, channel: ch, run: () => api.check(body) });
+      calls.push({ summary: `${t("text_item")}: ${shortText(typed)}`, channel: ch, inputKind: "text", body, run: () => api.check(body) });
     }
 
     photos.forEach((p, i) => {
@@ -156,6 +227,10 @@ export function CheckApp() {
       calls.push({
         summary: kind === "qr" && qrContext ? `${label} · “${shortText(qrContext).slice(0, 60)}”` : label,
         channel: kind === "qr" ? "qr" : ch,
+        inputKind: kind === "qr" ? "qr_image" : "screenshot",
+        body: null,
+        sender: kind === "screenshot" ? sender.trim() || undefined : undefined,
+        context: kind === "qr" ? qrContext || undefined : undefined,
         run: () =>
           api.checkImage({
             file: p.file,
@@ -171,6 +246,8 @@ export function CheckApp() {
 
   async function submit() {
     setError(null);
+    setNotice(null);
+    if (mic.listening) mic.stop();
     if (photos.some((p) => !p.kind)) {
       setError(t("photo_what"));
       return;
@@ -188,7 +265,11 @@ export function CheckApp() {
       const done: Done[] = [];
       const failed: string[] = [];
       results.forEach((res, i) => {
-        if (res.status === "fulfilled") done.push({ id: res.value.check_id, batch: b, summary: calls[i].summary, r: res.value, channel: calls[i].channel });
+        if (res.status === "fulfilled") {
+          const { run: _run, ...c } = calls[i];
+          void _run;
+          done.push({ ...c, id: res.value.check_id, batch: b, r: res.value });
+        }
         else failed.push(`${calls[i].summary}: ${res.reason instanceof ApiError ? res.reason.detail : t("error_generic")}`);
       });
       if (!done.length) {
@@ -204,12 +285,15 @@ export function CheckApp() {
         setView("result");
       });
       window.scrollTo({ top: 0 });
+      // For people who can't read the screen: say the answer out loud.
+      if (readAloud && ttsSupported) speakBi(done[0].id, spokenResult(done[0].r), lang);
     } finally {
       setBusy(false);
     }
   }
 
   function backToInput(opts: { clear?: boolean; keepPhotos?: boolean; fill?: string; pickFile?: boolean } = {}) {
+    stopSpeaking();
     startTransition(() => {
       setView("input");
       if (opts.clear) {
@@ -322,8 +406,11 @@ export function CheckApp() {
           <div className="vt-fallback">
             <ResultCard
               r={current.r}
+              explainBody={explainSource(current)}
+              onExplained={(score) => setAiScores((m) => ({ ...m, [current.id]: score }))}
               actions={{
                 onReport: () => setReportOpen(true),
+                onWrong: () => setWrongCtx({ r: current.r, inputKind: current.inputKind, aiScore: aiScores[current.id] ?? null }),
                 onAnother: () => backToInput({ clear: true }),
                 onRetake: current.r.flags.some((f) => f.id === "qr_unreadable" || f.id === "ocr_failed")
                   ? () => backToInput({ pickFile: true })
@@ -347,7 +434,10 @@ export function CheckApp() {
                     <li key={h.id}>
                       <button
                         className={cn("flex w-full items-center gap-3 rounded-xl border p-3 text-left", V.box)}
-                        onClick={() => startTransition(() => setCurrentId(h.id))}
+                        onClick={() => {
+                          stopSpeaking();
+                          startTransition(() => setCurrentId(h.id));
+                        }}
                       >
                         <span className={cn("text-lg font-bold tabular-nums", V.text)}>{h.r.verdict === "not_sure" ? "?" : h.r.score}</span>
                         <span className="min-w-0 flex-1 truncate">{h.summary}</span>
@@ -361,6 +451,7 @@ export function CheckApp() {
         )}
 
         <ReportDialog open={reportOpen} onOpenChange={setReportOpen} prefill={reportPrefill} />
+        <FeedbackDialog ctx={wrongCtx} onOpenChange={(o) => !o && setWrongCtx(null)} />
       </div>
     );
   }
@@ -377,6 +468,11 @@ export function CheckApp() {
         </div>
 
         <WakeBanner state={server} />
+        {notice && (
+          <p className="rounded-xl bg-v-warn-bg px-4 py-2.5 text-[0.95rem] text-v-warn-fg" role="status">
+            {notice}
+          </p>
+        )}
 
         <ViewTransition name="probe" share="morph" default="none">
           <form
@@ -421,7 +517,21 @@ export function CheckApp() {
               maxLength={5000}
               className="w-full resize-none bg-transparent p-2 text-lg leading-relaxed outline-none placeholder:text-muted-foreground/80"
             />
-            {hint && (
+            {mic.listening && (
+              <p className="flex items-start gap-2 px-2 pb-2 text-[0.95rem] text-v-scam-fg" role="status" aria-live="polite">
+                <span className="mt-1.5 size-2.5 shrink-0 animate-pulse rounded-full bg-v-scam-arc" aria-hidden />
+                <span>
+                  {t("mic_listening")}
+                  {mic.interim && <span className="block text-foreground italic">{mic.interim}</span>}
+                </span>
+              </p>
+            )}
+            {mic.error && !mic.listening && (
+              <p className="px-2 pb-2 text-sm text-v-scam-fg" role="alert">
+                {t(MIC_ERROR[mic.error])}
+              </p>
+            )}
+            {hint && !mic.listening && (
               <p className="flex items-center gap-1.5 px-2 pb-2 text-sm text-primary">
                 <hint.icon className="size-4" aria-hidden /> {t(hint.key)}
                 {preScore && (
@@ -546,6 +656,21 @@ export function CheckApp() {
                   e.target.value = "";
                 }}
               />
+              {mic.supported && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-pressed={mic.listening}
+                  className={cn(
+                    "h-11 gap-2 px-3 text-[0.95rem]",
+                    mic.listening && "border-v-scam-arc/60 bg-v-scam-bg text-v-scam-fg hover:bg-v-scam-bg hover:text-v-scam-fg",
+                  )}
+                  onClick={() => (mic.listening ? mic.stop() : mic.start())}
+                >
+                  {mic.listening ? <Square className="size-4 fill-current" aria-hidden /> : <Mic className="size-5" aria-hidden />}
+                  {mic.listening ? t("mic_stop") : t("mic_btn")}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -584,6 +709,32 @@ export function CheckApp() {
           </p>
         )}
 
+        {ttsSupported && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={readAloud}
+              onClick={() => setReadAloud(!readAloud)}
+              className={cn(
+                "flex h-11 items-center gap-2.5 rounded-full border px-4 text-[0.95rem] font-medium",
+                readAloud ? "border-primary bg-secondary text-secondary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Volume2 className="size-5" aria-hidden />
+              {t("read_aloud_toggle")}
+              <span className={cn("relative h-6 w-10 rounded-full transition-colors", readAloud ? "bg-primary" : "bg-input")} aria-hidden>
+                <span
+                  className={cn(
+                    "absolute top-0.5 size-5 rounded-full bg-background shadow transition-[left]",
+                    readAloud ? "left-[1.125rem]" : "left-0.5",
+                  )}
+                />
+              </span>
+            </button>
+          </div>
+        )}
+
         {samples.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="text-sm text-muted-foreground">{t("try_example")}</span>
@@ -602,6 +753,7 @@ export function CheckApp() {
         )}
 
         <p className="text-center text-sm text-muted-foreground">{t("privacy_line")}</p>
+        <InstallHint />
         {current && (
           <p className="text-center">
             <button className="text-primary underline underline-offset-2" onClick={() => startTransition(() => setView("result"))}>

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Scam Shield: check before you pay",
+  "short_name": "Scam Shield",
+  "version": "0.1.0",
+  "description": "Select a message, UPI ID or link on any page, right-click, and check it for scam signs in one tap. Hindi and English.",
+  "permissions": ["contextMenus", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_title": "Check a message with Scam Shield",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "options_page": "options.html",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Open Scam Shield"
+    }
+  }
+}

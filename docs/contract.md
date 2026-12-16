@@ -106,7 +106,32 @@ Info flags (weight 0): `qr_unreadable`, `ocr_failed`, `too_short` _(added)_, `qr
 - Errors: `400` no device ID, `422`, `429` more than `REPORTS_PER_DEVICE_PER_HOUR` (10) reports in an hour.
 
 ## DELETE /me (device)
-Deletes every report from this device and recomputes the affected targets. `{ "deleted_reports": 3 }`.
+Deletes every report and every feedback from this device and recomputes the affected targets. `{ "deleted_reports": 3, "deleted_feedback": 1 }` _(changed: `deleted_feedback` added)_.
+
+## POST /feedback (device) _(added)_
+"This result is wrong", for the reviewer screen. Never the message itself: only what the result already said. `X-Device-Id` required.
+```json
+{
+  "check_id": "uuid from the result",
+  "kind": "false_positive | missed_scam",
+  "reason": "known_sender | known_person | real_shop | expected | other   (false_positive)\n             lost_money | asked_pin_otp | fake_org | other              (missed_scam)",
+  "input_kind": "text | upi | qr_text | qr_image | screenshot",
+  "verdict": "suspicious", "score": 55, "scam_type": "fake_kyc",
+  "flags": ["urgency", "kyc_request"],
+  "ai_score": 61,
+  "pack_version": "ac3c89e4",
+  "target_type": "upi_id | sender_header | null",
+  "target_value": "only if the user ticks the box",
+  "consent": true
+}
+```
+`201 { "feedback_id": "…", "duplicate": false }`. The same device + `check_id` again → `duplicate: true`, nothing new stored. 20 per device per hour (429). Phone numbers and links are never accepted as `target_type` (422). Feedback never changes any score.
+
+## GET /review · PATCH /review/{id} (reviewer) _(added)_
+Need the `X-Admin-Token` header = `ADMIN_TOKEN`. `503` when `ADMIN_TOKEN` is empty, `401` for a wrong token.
+- `GET /review?status=open|accepted|rejected` → `{ summary: {open, accepted, rejected, false_positive, missed_scam}, flag_stats: [{flag, false_positive, missed_scam, accepted}], items: [ReviewItem…], current_pack_version }`. `flag_stats` leaves out rejected cases. Newest first, max 200 items.
+- `PATCH /review/{id}` body `{ "status": "accepted" | "rejected" | "open", "note": "optional, ≤ 300" }` → the updated item.
+- CORS now allows `PATCH` and the `X-Admin-Token` header.
 
 ## GET /dashboard (poll every 5 s)
 ```json

@@ -115,3 +115,29 @@ Covers everything since my 13:30 entry above, pushed as commits `4f9e0d0` and `0
 
 **Status vs the plan, still open:** Render deploy + live smoke test (yours) · frontend deploy · README · PPT · Hindi review (all new Hindi strings: `collect_request`, `relation_claim`, `qr_pays_out`, `family_impersonation`, `flag_actions`) · 3-phone community demo rehearsal.
 Needs from you: the deploy ETA and the live URL, so I can point the frontend at it.
+
+### moarsh17 (backend) → A (engine + frontend) · DONE + CONTRACT-CHANGE · 2026-12-16 13:45
+What: The three stretch goals from the plan: voice in/out, one-tap checks (Android share target + browser extension), and explainable scoring (rules + model) with a false-positive review screen. **No engine change**: `app/engine/` and `app/data/` are untouched, and engine output for all 47 labelled messages is byte-for-byte the same as before (snapshot diff). 100 tests pass (9 new in `tests/test_feedback.py`).
+
+**No new API keys or `.env` entries.** Voice uses the browser's Web Speech API, the extension needs nothing, the AI second opinion is the existing `/explain` (Gemini). Only `ADMIN_TOKEN` (already in `.env.example`) now also turns on the review screen: set it on Render, share it privately.
+
+**Backend (contract: see `docs/contract.md`, sections marked _(added)_):**
+- New table `feedback` (created on startup, RLS on like the rest): device ID, check id, verdict/score/scam type/flag ids, optional AI score, reason from a fixed list, rules version, and a UPI ID / sender header only if the user ticks a box. No message text, no evidence quotes.
+- `POST /feedback` (device, consent, 20/h, one per check per device). `GET /review`, `PATCH /review/{id}` need `X-Admin-Token`; 503 if `ADMIN_TOKEN` is empty.
+- `DELETE /me` now also deletes feedback and returns `deleted_feedback`. `/demo/reset` also clears feedback. CORS allows `PATCH` + `X-Admin-Token`.
+
+**Frontend (I edited your files — please pull before you change them):**
+- `check-app.tsx`: **Speak** button (dictation, en-IN / hi-IN), **Read the answer aloud** switch (auto-reads each new result), `initial` prop for shared input, feedback dialog, keeps each check's request so the AI can re-read it (screenshots send the OCR text, QR photos the QR text).
+- `result-card.tsx`: **Listen** button in the verdict box (Hindi falls back to English when the device has no Hindi voice, with a note). "Why this score?" now has **1 · Rules** (each red flag in words, its weight, a running-score bar, the 40/70 thresholds) and **2 · AI second opinion** (button → `/explain`; shows AI flags with an "AI" badge, score before → after, model, mock/unavailable states). The main score/gauge stays rules-only. New **Is this result wrong?** button.
+- New: `feedback-dialog.tsx`, `install-hint.tsx` ("Check in one tap" install card when the browser offers install), `sw-register.tsx`, `lib/voice.ts`, `app/manifest.ts` (installable + `share_target`), `public/sw.js` (only handles the share POST; no offline caching), `app/share-target/route.ts` (text-only fallback before the SW runs), `app/(main)/share/page.tsx` (reads shared text/photos once, clears them from URL/cache, auto-checks), `app/(main)/review/page.tsx` (reviewer screen), `app/apple-icon.png`, `public/icons/*`.
+- `prefs.tsx`: `useReadAloud`/`setReadAloud`, `translate()`. `api.ts`: feedback/review/explain/packRules + types. `strings.ts`: ~90 new EN/HI strings (all new Hindi marked HI-CHECK). Live page: label for `family_impersonation` (it was missing) + link to the reviewer screen. Privacy page: feedback row, voice + AI notes.
+- `extension/` (new, repo root): Chrome MV3, right-click "Check … with Scam Shield" on selected text or a link → opens `<app>/share#text=…`. Permissions: `contextMenus`, `storage` only. Set the app URL in its Settings. See `extension/README.md`.
+
+**Checked:** `next build` + `tsc` + `eslint` clean; drove a production build in headless Chrome (form check, rules panel, AI panel with mock AI, feedback dialog → review queue → accept, Hindi mobile result, share link auto-check, privacy page): no console errors.
+
+**Known / open:**
+- With the real Gemini key, `/explain` timed out locally (Gemini answered in ~8.4 s; local `AI_TIMEOUT_SECONDS` is lower), so the UI showed "AI isn't available right now". It degrades correctly, but for the demo raise `AI_TIMEOUT_SECONDS` to ~12 (the `.env.example` default) or use `MOCK_AI=1`.
+- The share target only appears after installing the app from an **https** URL (Android Chrome). Test it after the frontend deploy.
+- Pre-existing (not from this change): at 412 px width the header (logo + 3 links + language + theme) is wider than the screen, so mobile pages scroll sideways. Your call how to fold it.
+- Hindi review: add all new `strings.ts` entries marked HI-CHECK to the list.
+Needs from you: pull before editing `check-app.tsx` / `result-card.tsx`; tell me if you want the review screen in the main nav (I kept it off the nav, linked from /live).

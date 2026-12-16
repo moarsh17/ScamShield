@@ -18,6 +18,7 @@ from ..samples import SAMPLES_DIR, public_samples
 from ..schemas import Health, Sample
 from ..seed import seed
 from ..services.community import reset_all
+from ..services.feedback import delete_all_feedback
 from ..timeutil import to_ist_iso, utcnow
 
 router = APIRouter(tags=["meta"])
@@ -50,11 +51,12 @@ def sample_image(name: str) -> FileResponse:
     return FileResponse(path, media_type="image/png")
 
 
-@router.post("/demo/reset", summary="Delete all reports/targets/check events and reload the seed")
+@router.post("/demo/reset", summary="Delete all reports/targets/check events/feedback and reload the seed")
 def demo_reset(db: Session = Depends(get_db)) -> dict:
     if not get_settings().allow_demo_reset:
         raise HTTPException(status_code=403, detail="Demo reset is turned off.")
     reset_all(db)
+    delete_all_feedback(db)
     seed(db)
     return {"status": "reset"}
 

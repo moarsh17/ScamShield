@@ -112,7 +112,7 @@ def test_delete_me(empty_db):
     other = report(empty_db, value="two@ybl", ip="10.0.0.2").json()
     assert other["target"]["reports"] == 2
     r = empty_db.delete("/me", headers=h)
-    assert r.json() == {"deleted_reports": 2}
+    assert r.json() == {"deleted_reports": 2, "deleted_feedback": 0}
     after = report(empty_db, value="two@ybl", ip="10.0.0.3").json()
     assert after["target"]["reports"] == 2  # the other device's + this new one
 

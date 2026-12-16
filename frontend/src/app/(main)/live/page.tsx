@@ -1,6 +1,7 @@
 "use client";
 
-import { Activity, EyeOff, Gauge as GaugeIcon, Radio, ShieldAlert } from "lucide-react";
+import { Activity, ClipboardCheck, EyeOff, Gauge as GaugeIcon, Radio, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Dashboard } from "@/lib/api";
@@ -17,6 +18,7 @@ const SCAM_LABEL: Record<string, { en: string; hi: string }> = {
   mistaken_credit: { en: "Sent by mistake", hi: "गलती से भेजे" },
   otp_remote_access: { en: "OTP / screen share", hi: "OTP / स्क्रीन शेयर" },
   impersonation: { en: "Impersonation", hi: "नकली पहचान" },
+  family_impersonation: { en: "Fake family/friend", hi: "नकली रिश्तेदार/दोस्त" },
   none: { en: "Other", hi: "अन्य" },
 };
 
@@ -184,6 +186,12 @@ export default function LivePage() {
           </div>
         </>
       )}
+
+      <p className="text-right">
+        <Link href="/review" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
+          <ClipboardCheck className="size-4" aria-hidden /> {t("rv_link")}
+        </Link>
+      </p>
     </div>
   );
 }

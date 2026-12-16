@@ -243,18 +243,174 @@ export const STRINGS = {
     hi: "स्क्रीनशॉट सिर्फ़ टेक्स्ट पढ़ने के लिए Google Gemini को भेजे जाते हैं। फ़्री प्लान में Google इन्हें अपने प्रोडक्ट सुधारने में इस्तेमाल कर सकता है। QR फ़ोटो हमारे सर्वर पर पढ़ी जाती है और कहीं नहीं भेजी जाती।",
   },
   pv_permissions: {
-    en: "We ask for no permissions. The camera is used only if you tap “Take a photo”.",
-    hi: "हम कोई परमिशन नहीं माँगते। कैमरा सिर्फ़ तब, जब आप “फ़ोटो खींचें” दबाएँ।",
+    en: "We ask for no permissions. The camera is used only if you tap “Take a photo”, the microphone only while you use “Speak”.",
+    hi: "हम कोई परमिशन नहीं माँगते। कैमरा सिर्फ़ तब, जब आप “फ़ोटो खींचें” दबाएँ, और माइक सिर्फ़ “बोलें” इस्तेमाल करते समय।", // HI-CHECK
   },
+  pv_voice: {
+    en: "Voice: when you tap “Speak”, your browser turns your voice into text (Chrome sends the audio to Google for this). We only get the text, and we don't save it. Reading aloud happens on your phone.",
+    hi: "आवाज़: “बोलें” दबाने पर आपका ब्राउज़र आवाज़ को टेक्स्ट में बदलता है (Chrome इसके लिए आवाज़ Google को भेजता है)। हमें सिर्फ़ टेक्स्ट मिलता है, और हम उसे सेव नहीं करते। बोलकर सुनाना आपके फ़ोन पर ही होता है।", // HI-CHECK
+  },
+  pv_ai: {
+    en: "AI double-check: only if you tap it, the message text (never photos) is sent to Google Gemini for a second opinion.",
+    hi: "AI से दोबारा जाँच: सिर्फ़ आपके दबाने पर, मैसेज का टेक्स्ट (फ़ोटो कभी नहीं) दूसरी राय के लिए Google Gemini को भेजा जाता है।", // HI-CHECK
+  },
+  pv_feedback: { en: "You say a result is wrong", hi: "आप बताते हैं कि नतीजा गलत है" },
+  pv_feedback_store: {
+    en: "A random device ID, the result's score, verdict and red flag names, your reason. The UPI ID or SMS sender only if you tick the box. Never the message.",
+    hi: "रैंडम डिवाइस ID, नतीजे का स्कोर, फ़ैसला और खतरों के नाम, आपकी वजह। UPI ID या SMS भेजने वाला सिर्फ़ तब, जब आप बॉक्स पर टिक करें। मैसेज कभी नहीं।", // HI-CHECK
+  },
+  pv_feedback_why: { en: "So a person can fix rules that are wrong", hi: "ताकि कोई व्यक्ति गलत नियम ठीक कर सके" }, // HI-CHECK
   delete_title: { en: "Delete my data", hi: "मेरा डेटा हटाएँ" },
   delete_body: {
-    en: "Deletes every report sent from this browser. This can't be undone.",
-    hi: "इस ब्राउज़र से भेजी गई सारी रिपोर्ट हटा देगा। यह वापस नहीं होगा।",
+    en: "Deletes every report and every “result is wrong” message sent from this browser. This can't be undone.",
+    hi: "इस ब्राउज़र से भेजी गई सारी रिपोर्ट और “नतीजा गलत है” वाली राय हटा देगा। यह वापस नहीं होगा।", // HI-CHECK
   },
   delete_btn: { en: "Delete my reports", hi: "मेरी रिपोर्ट हटाएँ" },
   delete_confirm: { en: "Yes, delete them", hi: "हाँ, हटा दें" },
-  delete_done: { en: "Deleted {n} reports.", hi: "{n} रिपोर्ट हटा दी गईं।" },
+  delete_done: { en: "Deleted {n} reports and {f} feedback.", hi: "{n} रिपोर्ट और {f} राय हटा दी गईं।" }, // HI-CHECK
   error_generic: { en: "Something went wrong.", hi: "कुछ गड़बड़ हो गई।" },
+
+  // ---- voice (all new Hindi below: HI-CHECK) ----
+  mic_btn: { en: "Speak", hi: "बोलें" },
+  mic_stop: { en: "Stop", hi: "रोकें" },
+  mic_listening: {
+    en: "Listening… say or read out the message, then tap Stop.",
+    hi: "सुन रहे हैं… मैसेज बोलें या पढ़कर सुनाएँ, फिर “रोकें” दबाएँ।",
+  },
+  mic_denied: {
+    en: "The microphone is blocked. Allow it in your browser settings, or type instead.",
+    hi: "माइक बंद है। ब्राउज़र की सेटिंग में माइक चालू करें, या टाइप करें।",
+  },
+  mic_no_speech: { en: "We didn't hear anything. Try again closer to the phone.", hi: "कुछ सुनाई नहीं दिया। फ़ोन के पास बोलकर फिर कोशिश करें।" },
+  mic_network: { en: "Speaking needs the internet. Type the message instead.", hi: "बोलकर लिखने के लिए इंटरनेट चाहिए। मैसेज टाइप करें।" },
+  mic_error: { en: "Speaking didn't work this time. Type the message instead.", hi: "इस बार बोलकर लिखना नहीं चला। मैसेज टाइप करें।" },
+  listen_btn: { en: "Listen", hi: "सुनें" },
+  listen_stop: { en: "Stop", hi: "रोकें" },
+  read_aloud_toggle: { en: "Read the answer aloud", hi: "जवाब बोलकर सुनाएँ" },
+  no_hindi_voice: {
+    en: "This device has no Hindi voice, so it reads in English.",
+    hi: "इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए अंग्रेज़ी में सुनाएगा।",
+  },
+  spoken_score: { en: "Risk score {n} out of 100.", hi: "खतरे का स्कोर 100 में से {n}।" },
+  spoken_flags: { en: "Red flags:", hi: "खतरे के संकेत:" },
+
+  // ---- explainable scoring ----
+  rules_part: { en: "1 · Rules", hi: "1 · नियम" },
+  ai_part: { en: "2 · AI second opinion (optional)", hi: "2 · AI की दूसरी राय (ज़रूरी नहीं)" },
+  flag_col: { en: "Red flag", hi: "खतरे का संकेत" },
+  thresholds: {
+    en: "70 or more = scam · 40 to 69 = suspicious · under 40 = low risk.",
+    hi: "70 या ज़्यादा = धोखा · 40 से 69 = शक वाला · 40 से कम = कम खतरा।",
+  },
+  source_rule: { en: "Rule", hi: "नियम" },
+  source_ai: { en: "AI", hi: "AI" },
+  ai_intro: {
+    en: "AI reads the message again. It can only add risk, never lower it, and only for words it can quote from your message. It never decides alone.",
+    hi: "AI मैसेज दोबारा पढ़ता है। वह सिर्फ़ खतरा बढ़ा सकता है, घटा नहीं सकता, और सिर्फ़ उन शब्दों पर जो आपके मैसेज में हैं। वह अकेले फ़ैसला कभी नहीं करता।",
+  },
+  ai_btn: { en: "Ask AI to double-check", hi: "AI से दोबारा जँचवाएँ" },
+  ai_busy: { en: "AI is reading…", hi: "AI पढ़ रहा है…" },
+  ai_sends: { en: "Sends the message text (never photos) to Google Gemini.", hi: "मैसेज का टेक्स्ट (फ़ोटो कभी नहीं) Google Gemini को भेजा जाएगा।" },
+  ai_none: { en: "AI found nothing the rules missed.", hi: "AI को ऐसा कुछ नहीं मिला जो नियमों से छूटा हो।" },
+  ai_unavailable: {
+    en: "AI isn't available right now. The rules' answer above still stands.",
+    hi: "AI अभी उपलब्ध नहीं है। ऊपर नियमों का जवाब ही मान्य है।",
+  },
+  ai_mock: { en: "Demo mode: this is a sample AI answer.", hi: "डेमो मोड: यह AI का सैंपल जवाब है।" },
+  ai_score_change: { en: "With AI's extra signs: {a} → {b}", hi: "AI के अतिरिक्त संकेतों के साथ: {a} → {b}" },
+  ai_same: { en: "Score stays {n}.", hi: "स्कोर {n} ही रहा।" },
+  ai_model: { en: "Model {m} · {ms} ms", hi: "मॉडल {m} · {ms} ms" },
+  ai_not_text: {
+    en: "AI double-check needs text, and this photo had none we could read.",
+    hi: "AI जाँच के लिए टेक्स्ट चाहिए, और इस फ़ोटो में पढ़ने लायक टेक्स्ट नहीं था।",
+  },
+
+  // ---- "this result is wrong" ----
+  wrong_btn: { en: "Is this result wrong?", hi: "क्या यह नतीजा गलत है?" },
+  fb_title: { en: "Tell us this result is wrong", hi: "बताएँ कि यह नतीजा गलत है" },
+  fb_sub: {
+    en: "A person on our team reviews it. Your feedback never changes a score by itself.",
+    hi: "हमारी टीम का एक व्यक्ति इसे देखेगा। आपकी राय से स्कोर अपने-आप नहीं बदलता।",
+  },
+  fb_kind: { en: "What's wrong?", hi: "क्या गलत है?" },
+  fb_false_positive: { en: "It's safe, but you warned me", hi: "यह सुरक्षित है, फिर भी चेतावनी दी" },
+  fb_missed_scam: { en: "It's a scam, but you missed it", hi: "यह धोखा है, पर पकड़ा नहीं गया" },
+  fb_reason: { en: "Why do you think so?", hi: "आपको ऐसा क्यों लगता है?" },
+  fbr_known_sender: { en: "It's really from my bank or a company I use", hi: "यह सच में मेरे बैंक या कंपनी से है" },
+  fbr_known_person: { en: "It's from someone I know", hi: "यह मेरे किसी जानने वाले से है" },
+  fbr_real_shop: { en: "It's a real shop or business", hi: "यह असली दुकान या कारोबार है" },
+  fbr_expected: { en: "I was expecting this message or payment", hi: "मुझे इसी मैसेज या पेमेंट का इंतज़ार था" },
+  fbr_other: { en: "Something else", hi: "कुछ और" },
+  fbr_lost_money: { en: "I or someone I know lost money to it", hi: "मेरे या किसी जानने वाले के पैसे गए" },
+  fbr_asked_pin_otp: { en: "It asked for a PIN, OTP or password", hi: "इसने PIN, OTP या पासवर्ड माँगा" },
+  fbr_fake_org: { en: "It pretends to be a bank, company or office", hi: "यह बैंक, कंपनी या दफ़्तर होने का नाटक करता है" },
+  fb_share_target: {
+    en: "Also share {v} so a reviewer can check it. Only tick this for a bank or business ID, not a person's.",
+    hi: "{v} भी भेजें ताकि जाँचने वाला इसे देख सके। सिर्फ़ बैंक या कारोबार की ID हो तो टिक करें, किसी व्यक्ति की नहीं।",
+  },
+  fb_consent: {
+    en: "I agree to the privacy notice. We store a random device ID, the result (score and red flag names) and my reason — never my message.",
+    hi: "मैं प्राइवेसी नोटिस से सहमत हूँ। रैंडम डिवाइस ID, नतीजा (स्कोर और खतरों के नाम) और मेरी वजह सेव होगी — मेरा मैसेज कभी नहीं।",
+  },
+  fb_send: { en: "Send to a reviewer", hi: "जाँचने वाले को भेजें" },
+  fb_thanks: { en: "Thank you. A reviewer will look at it.", hi: "धन्यवाद। जाँचने वाला इसे देखेगा।" },
+  fb_dup: { en: "You already sent feedback for this result.", hi: "आप इस नतीजे पर पहले ही राय भेज चुके हैं।" },
+  fb_careful: {
+    en: "Until then, if you're unsure, don't pay. Call the person or company on a number you already know.",
+    hi: "तब तक, अगर शक हो तो पैसे न दें। पहले से पता नंबर पर उस व्यक्ति या कंपनी को कॉल करें।",
+  },
+
+  // ---- reviewer screen ----
+  rv_title: { en: "Review: results people say are wrong", hi: "समीक्षा: जिन नतीजों को लोग गलत बताते हैं" },
+  rv_sub: {
+    en: "Feedback never changes scores. Accept a case to fix it in the data files and add it to the test set. Reject it if the result was right.",
+    hi: "राय से स्कोर नहीं बदलते। मामला मानें, तो उसे डेटा फ़ाइलों में ठीक करें और टेस्ट सेट में जोड़ें। नतीजा सही था, तो नकारें।",
+  },
+  rv_token: { en: "Reviewer token", hi: "समीक्षक टोकन" },
+  rv_open_btn: { en: "Open the queue", hi: "सूची खोलें" },
+  rv_forget: { en: "Forget token", hi: "टोकन हटाएँ" },
+  rv_open: { en: "Open", hi: "खुले" },
+  rv_accepted: { en: "Accepted", hi: "माने गए" },
+  rv_rejected: { en: "Rejected", hi: "नकारे गए" },
+  rv_all: { en: "All", hi: "सभी" },
+  rv_said_safe: { en: "Said safe, we warned", hi: "सुरक्षित बताया, हमने चेताया" },
+  rv_said_scam: { en: "Said scam, we missed", hi: "धोखा बताया, हम चूके" },
+  rv_flags_title: { en: "Red flags in disputed results", hi: "विवादित नतीजों में खतरे के संकेत" },
+  rv_flags_help: {
+    en: "How often each rule fired in results people disputed. Rejected cases are left out.",
+    hi: "विवादित नतीजों में हर नियम कितनी बार लगा। नकारे गए मामले शामिल नहीं।",
+  },
+  rv_col_weight: { en: "Weight now", hi: "अभी का वज़न" },
+  rv_items: { en: "Cases", hi: "मामले" },
+  rv_empty: { en: "Nothing here.", hi: "यहाँ कुछ नहीं।" },
+  rv_ai: { en: "AI score {n}", hi: "AI स्कोर {n}" },
+  rv_old_pack: { en: "Scored with older rules ({v})", hi: "पुराने नियमों से स्कोर ({v})" },
+  rv_shared: { en: "Shared ID", hi: "भेजी गई ID" },
+  rv_note: { en: "Reviewer note (optional)", hi: "समीक्षक नोट (ज़रूरी नहीं)" },
+  rv_accept: { en: "Accept: the rules were wrong", hi: "मानें: नियम गलत थे" },
+  rv_reject: { en: "Reject: the result was right", hi: "नकारें: नतीजा सही था" },
+  rv_reopen: { en: "Reopen", hi: "फिर खोलें" },
+  rv_reviewed: { en: "Reviewed {t}", hi: "समीक्षा {t}" },
+  rv_link: { en: "Reviewer screen", hi: "समीक्षक स्क्रीन" },
+  ik_text: { en: "Message", hi: "मैसेज" },
+  ik_upi: { en: "UPI ID", hi: "UPI ID" },
+  ik_qr_text: { en: "Payment link", hi: "पेमेंट लिंक" },
+  ik_qr_image: { en: "QR photo", hi: "QR फ़ोटो" },
+  ik_screenshot: { en: "Screenshot", hi: "स्क्रीनशॉट" },
+
+  // ---- share target / install ----
+  share_loading: { en: "Opening what you shared…", hi: "आपने जो शेयर किया, उसे खोल रहे हैं…" },
+  share_files_dropped: {
+    en: "The photo couldn't come through. Open the app once, then share it again.",
+    hi: "फ़ोटो नहीं आ पाई। ऐप एक बार खोलें, फिर दोबारा शेयर करें।",
+  },
+  install_title: { en: "Check in one tap", hi: "एक टैप में जाँचें" },
+  install_body: {
+    en: "Install the app. Then in WhatsApp or Messages, tap Share → {app} on any message or screenshot.",
+    hi: "ऐप इंस्टॉल करें। फिर WhatsApp या मैसेज में किसी भी मैसेज या स्क्रीनशॉट पर शेयर → {app} दबाएँ।",
+  },
+  install_btn: { en: "Install app", hi: "ऐप इंस्टॉल करें" },
+  install_dismiss: { en: "Not now", hi: "अभी नहीं" },
 } satisfies Record<string, { en: string; hi: string }>;
 
 export type StringKey = keyof typeof STRINGS;

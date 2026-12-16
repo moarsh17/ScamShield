@@ -136,6 +136,56 @@ export type ExplainResult = {
   timing_ms: Record<string, number | null>;
 };
 
+export type FeedbackKind = "false_positive" | "missed_scam";
+export const FEEDBACK_REASONS: Record<FeedbackKind, readonly string[]> = {
+  false_positive: ["known_sender", "known_person", "real_shop", "expected", "other"],
+  missed_scam: ["lost_money", "asked_pin_otp", "fake_org", "other"],
+};
+export type InputKind = "text" | "upi" | "qr_text" | "qr_image" | "screenshot";
+
+export type FeedbackBody = {
+  check_id: string;
+  kind: FeedbackKind;
+  reason: string;
+  input_kind: InputKind;
+  verdict: Verdict;
+  score: number;
+  scam_type: ScamTypeId;
+  flags: string[];
+  ai_score?: number | null;
+  pack_version: string;
+  target_type?: "upi_id" | "sender_header" | null;
+  target_value?: string | null;
+  consent: boolean;
+};
+
+export type ReviewStatus = "open" | "accepted" | "rejected";
+export type ReviewItem = {
+  id: string;
+  created_at: string;
+  kind: FeedbackKind;
+  reason: string;
+  input_kind: InputKind;
+  verdict: Verdict;
+  score: number;
+  scam_type: ScamTypeId;
+  flags: string[];
+  ai_score: number | null;
+  pack_version: string;
+  target_type: "upi_id" | "sender_header" | null;
+  target_value: string | null;
+  status: ReviewStatus;
+  reviewer_note: string | null;
+  reviewed_at: string | null;
+};
+export type ReviewList = {
+  summary: { open: number; accepted: number; rejected: number; false_positive: number; missed_scam: number };
+  flag_stats: { flag: string; false_positive: number; missed_scam: number; accepted: number }[];
+  items: ReviewItem[];
+  current_pack_version: string;
+};
+export type PackRule = { id: string; weight: number; severity: Severity };
+
 // ------------------------------------------------------------------ config
 
 const API_KEY = "api_base_url";
@@ -287,7 +337,12 @@ export const raw = {
   checkImage: (img: ImageCheck) => call<CheckResult>("POST", "/check/image", { form: imageForm(img) }),
   explain: (body: CheckBody) => call<ExplainResult>("POST", "/explain", { json: body }),
   report: (body: ReportBody) => call<ReportResponse>("POST", "/reports", { json: body, device: true }),
-  deleteMe: () => call<{ deleted_reports: number }>("DELETE", "/me", { device: true }),
+  deleteMe: () => call<{ deleted_reports: number; deleted_feedback?: number }>("DELETE", "/me", { device: true }),
+  feedback: (body: FeedbackBody) => call<{ feedback_id: string; duplicate: boolean }>("POST", "/feedback", { json: body, device: true }),
+  review: (token: string, status?: ReviewStatus) =>
+    call<ReviewList>("GET", `/review${status ? `?status=${status}` : ""}`, { headers: { "X-Admin-Token": token } }),
+  reviewUpdate: (token: string, id: string, status: ReviewStatus, note?: string) =>
+    call<ReviewItem>("PATCH", `/review/${encodeURIComponent(id)}`, { json: { status, note: note || null }, headers: { "X-Admin-Token": token } }),
   dashboard: () => call<Dashboard>("GET", "/dashboard"),
   pack: (etag?: string) =>
     call<Record<string, unknown>>("GET", "/pack", { headers: etag ? { "If-None-Match": etag } : {} }),
@@ -301,6 +356,12 @@ export const api = {
   checkImage: async (i: ImageCheck) => unwrap(await raw.checkImage(i)),
   report: async (b: ReportBody) => unwrap(await raw.report(b)),
   deleteMe: async () => unwrap(await raw.deleteMe()),
+  explain: async (b: CheckBody) => unwrap(await raw.explain(b)),
+  feedback: async (b: FeedbackBody) => unwrap(await raw.feedback(b)),
+  review: async (token: string, status?: ReviewStatus) => unwrap(await raw.review(token, status)),
+  reviewUpdate: async (token: string, id: string, status: ReviewStatus, note?: string) =>
+    unwrap(await raw.reviewUpdate(token, id, status, note)),
+  packRules: async () => (unwrap(await raw.pack())["rules"] as PackRule[]) ?? [],
   dashboard: async () => unwrap(await raw.dashboard()),
 };
 

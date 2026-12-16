@@ -1,0 +1,75 @@
+/* Same palette as the web app (frontend/src/app/globals.css, "teal calm"). */
+:root {
+  --background: #f7f9f8;
+  --foreground: #1e293b;
+  --card: #ffffff;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2f0;
+  --secondary-foreground: #134e4a;
+  --muted-foreground: #4b5563;
+  --border: #dbe3e1;
+  --input: #cbd5d3;
+  --error-fg: #991b1b;
+  --error-bg: #fef2f2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1716;
+    --foreground: #e5ecea;
+    --card: #16211f;
+    --primary: #2dd4bf;
+    --primary-foreground: #042f2e;
+    --secondary: #1d2d2a;
+    --secondary-foreground: #ccfbf1;
+    --muted-foreground: #a3b3b0;
+    --border: #2a3a37;
+    --input: #344743;
+    --error-fg: #fecaca;
+    --error-bg: #3b1313;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 15px/1.45 "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+.wrap { padding: 16px; display: grid; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+.brand img { width: 28px; height: 28px; border-radius: 8px; }
+.sub { margin: 0; color: var(--muted-foreground); font-size: 13px; }
+textarea, input {
+  width: 100%;
+  border: 1px solid var(--input);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  padding: 10px 12px;
+  outline: none;
+}
+textarea { resize: vertical; min-height: 110px; }
+textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary), transparent 75%); }
+button {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+button:focus-visible { outline: 3px solid color-mix(in oklch, var(--primary), transparent 50%); outline-offset: 2px; }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+a { color: var(--primary); }
+.tip { margin: 0; border-radius: 12px; background: var(--secondary); color: var(--secondary-foreground); padding: 8px 10px; font-size: 13px; }
+.err { margin: 0; border-radius: 12px; background: var(--error-bg); color: var(--error-fg); padding: 8px 10px; font-size: 13px; }
+.ok { margin: 0; color: var(--primary); font-size: 13px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted-foreground); }

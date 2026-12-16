@@ -8,6 +8,7 @@ from ..config import get_settings
 from ..deps import get_db, net_hash, require_device_id
 from ..schemas import DeleteMeResponse, ReportRequest, ReportResponse
 from ..services.community import ReportError, create_report, delete_device_reports, report_limiter
+from ..services.feedback import delete_device_feedback
 from ..timeutil import to_ist_iso
 
 router = APIRouter(tags=["community"])
@@ -51,6 +52,9 @@ def post_report(
     return {"report_id": report.id, "counted": report.counted, "reason": report.not_counted_reason, "target": target_out}
 
 
-@router.delete("/me", response_model=DeleteMeResponse, summary="Delete every report from this device")
+@router.delete("/me", response_model=DeleteMeResponse, summary="Delete every report and feedback from this device")
 def delete_me(device_id: str = Depends(require_device_id), db: Session = Depends(get_db)) -> dict:
-    return {"deleted_reports": delete_device_reports(db, device_id)}
+    return {
+        "deleted_reports": delete_device_reports(db, device_id),
+        "deleted_feedback": delete_device_feedback(db, device_id),
+    }

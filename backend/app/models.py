@@ -55,6 +55,33 @@ class Target(Base):
     is_seed: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class Feedback(Base):
+    """'This result is wrong' from a user, for the review screen. No message text, no evidence quotes:
+    only the verdict, flag ids and a reason picked from a fixed list. A target value is kept only if the
+    user ticks the box to share it (sender headers and UPI IDs, so a reviewer can verify them)."""
+
+    __tablename__ = "feedback"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    device_id: Mapped[str] = mapped_column(String(64), index=True)
+    check_id: Mapped[str] = mapped_column(String(36))
+    kind: Mapped[str] = mapped_column(String(20))  # false_positive | missed_scam
+    reason: Mapped[str] = mapped_column(String(30))
+    input_kind: Mapped[str] = mapped_column(String(20))
+    verdict: Mapped[str] = mapped_column(String(20))
+    score: Mapped[int] = mapped_column(Integer)
+    scam_type: Mapped[str] = mapped_column(String(40))
+    flags: Mapped[list] = mapped_column(JSON, default=list)
+    ai_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    pack_version: Mapped[str] = mapped_column(String(16))
+    target_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    target_value: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open | accepted | rejected
+    reviewer_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class CheckEvent(Base):
     """One row per check. No device ID, no text, no IP."""
 

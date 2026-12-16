@@ -204,6 +204,107 @@ class ReportResponse(BaseModel):
 
 class DeleteMeResponse(BaseModel):
     deleted_reports: int
+    deleted_feedback: int = 0
+
+
+# ---------------------------------------------------------------- /feedback and /review
+FeedbackKind = Literal["false_positive", "missed_scam"]
+FEEDBACK_REASONS: dict[str, tuple[str, ...]] = {
+    "false_positive": ("known_sender", "known_person", "real_shop", "expected", "other"),
+    "missed_scam": ("lost_money", "asked_pin_otp", "fake_org", "other"),
+}
+ReviewStatus = Literal["open", "accepted", "rejected"]
+InputKind = Literal["text", "upi", "qr_text", "qr_image", "screenshot"]
+
+
+class FeedbackRequest(BaseModel):
+    """'This result is wrong'. Never the message itself: only what the result already said."""
+
+    check_id: str = Field(min_length=1, max_length=36)
+    kind: FeedbackKind
+    reason: str = Field(max_length=30)
+    input_kind: InputKind
+    verdict: Verdict
+    score: int = Field(ge=0, le=100)
+    scam_type: ScamTypeId
+    flags: list[Annotated[str, Field(max_length=64)]] = Field(default_factory=list, max_length=40)
+    ai_score: int | None = Field(default=None, ge=0, le=100)
+    pack_version: str = Field(max_length=16)
+    # Shared only if the user ticks the box. Business-style IDs only: no phone numbers or links.
+    target_type: Literal["upi_id", "sender_header"] | None = None
+    target_value: str | None = Field(default=None, max_length=300)
+    consent: bool
+
+    @field_validator("consent")
+    @classmethod
+    def _consent(cls, v: bool) -> bool:
+        if v is not True:
+            raise ValueError("You must accept the privacy notice to send feedback.")
+        return v
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str, info) -> str:
+        kind = info.data.get("kind")
+        if kind and v not in FEEDBACK_REASONS[kind]:
+            raise ValueError(f"must be one of: {', '.join(FEEDBACK_REASONS[kind])}")
+        return v
+
+    @field_validator("target_value")
+    @classmethod
+    def _target_value(cls, v: str | None) -> str | None:
+        return _strip_optional(v, 300, "target_value")
+
+
+class FeedbackResponse(BaseModel):
+    feedback_id: str
+    duplicate: bool
+
+
+class ReviewItem(BaseModel):
+    id: str
+    created_at: str
+    kind: FeedbackKind
+    reason: str
+    input_kind: str
+    verdict: Verdict
+    score: int
+    scam_type: str
+    flags: list[str]
+    ai_score: int | None
+    pack_version: str
+    target_type: str | None
+    target_value: str | None
+    status: ReviewStatus
+    reviewer_note: str | None
+    reviewed_at: str | None
+
+
+class FlagStat(BaseModel):
+    flag: str
+    false_positive: int
+    missed_scam: int
+    accepted: int
+
+
+class ReviewSummary(BaseModel):
+    open: int
+    accepted: int
+    rejected: int
+    false_positive: int
+    missed_scam: int
+
+
+class ReviewList(BaseModel):
+    summary: ReviewSummary
+    flag_stats: list[FlagStat]
+    items: list[ReviewItem]
+    current_pack_version: str
+
+
+class ReviewUpdate(BaseModel):
+    status: ReviewStatus
+    note: str | None = Field(default=None, max_length=300)
 
 
 # ---------------------------------------------------------------- /dashboard

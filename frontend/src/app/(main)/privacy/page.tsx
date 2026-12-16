@@ -11,6 +11,7 @@ const ROWS: [StringKey, StringKey, StringKey, StringKey][] = [
   ["pv_check", "pv_check_store", "pv_check_why", "pv_check_long"],
   ["pv_report", "pv_report_store", "pv_report_why", "pv_report_long"],
   ["pv_net", "pv_net_store", "pv_net_why", "pv_net_long"],
+  ["pv_feedback", "pv_feedback_store", "pv_feedback_why", "pv_report_long"],
 ];
 
 export default function PrivacyPage() {
@@ -23,7 +24,7 @@ export default function PrivacyPage() {
     setBusy(true);
     try {
       const r = await api.deleteMe();
-      setMsg({ ok: true, text: t("delete_done", { n: r.deleted_reports }) });
+      setMsg({ ok: true, text: t("delete_done", { n: r.deleted_reports, f: r.deleted_feedback ?? 0 }) });
     } catch (e) {
       setMsg({ ok: false, text: e instanceof ApiError ? e.detail : t("error_generic") });
     } finally {
@@ -74,6 +75,8 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">{t("pv_others")}</h2>
         <p>{t("pv_gemini")}</p>
+        <p>{t("pv_ai")}</p>
+        <p>{t("pv_voice")}</p>
         <p>{t("pv_permissions")}</p>
       </section>
 
